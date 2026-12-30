@@ -1,24 +1,6 @@
-import {
-  AIBotChat,
-  type AIBotChatProviderOption,
-  type AIBotChatSession,
-} from "@simplishelf/threadcraft";
-import {
-  generateProviderReply,
-  loadProviderModels,
-  type ExampleAiProvider,
-} from "../aiProviderApi";
-
-type LocalSecrets = Partial<Record<ExampleAiProvider, string>>;
-
-// Optional local secrets file (gitignored). Copy secrets.example.json -> secrets.json.
-const secretModules = import.meta.glob<LocalSecrets>("../../secrets.json", {
-  eager: true,
-  import: "default",
-});
-const secrets: LocalSecrets = secretModules["../../secrets.json"] ?? {};
-
-const getKey = (provider: ExampleAiProvider): string => (secrets[provider] ?? "").trim();
+import { useMemo } from "react";
+import { AIBotChat, type AIBotChatSession } from "@simplishelf/threadcraft";
+import { createMockAiChatService } from "../integrations";
 
 const initialSessions: readonly AIBotChatSession[] = [
   {
@@ -69,44 +51,17 @@ const initialSessions: readonly AIBotChatSession[] = [
   },
 ];
 
-const providers: readonly AIBotChatProviderOption[] = [
-  { id: "groq", label: "Groq", requiresApiKey: !getKey("groq"), models: [] },
-  { id: "gemini", label: "Google Gemini", requiresApiKey: !getKey("gemini"), models: [] },
-  { id: "openai", label: "OpenAI", requiresApiKey: !getKey("openai"), models: [] },
-];
-
 export function AiChatDemo() {
+  const aiService = useMemo(() => createMockAiChatService(initialSessions), []);
+
   return (
     <AIBotChat
-      initialSessions={initialSessions}
-      providers={providers}
+      initialSessions={aiService.getInitialSessions()}
+      providers={aiService.getProviders()}
       defaultProvider="groq"
       currentUser="Alex Morgan"
-      onLoadModels={async (providerId) => {
-        const provider = providerId as ExampleAiProvider;
-        const apiKey = getKey(provider);
-        if (!apiKey) {
-          throw new Error(`Add a ${provider} API key to examples/vite/secrets.json first.`);
-        }
-        return loadProviderModels(provider, apiKey);
-      }}
-      onSendMessage={async (request) => {
-        const provider = request.provider as ExampleAiProvider;
-        const apiKey = getKey(provider);
-        if (!apiKey) {
-          await new Promise((resolve) => window.setTimeout(resolve, 400));
-          return {
-            text: `Preview reply (add your ${provider} key in examples/vite/secrets.json for live responses): I reviewed ${request.history.length} message(s) in context for "${request.text}".`,
-          };
-        }
-        const reply = await generateProviderReply(
-          provider,
-          request.model,
-          apiKey,
-          request.history,
-        );
-        return { text: reply };
-      }}
+      onLoadModels={(providerId) => aiService.loadModels(providerId)}
+      onSendMessage={(request) => aiService.sendMessage(request)}
     />
   );
 }

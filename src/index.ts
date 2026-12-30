@@ -29,6 +29,7 @@ export { DiscussionHeader, type DiscussionHeaderProps } from "./components/Discu
 export { CommentAttachments, type CommentAttachmentsProps } from "./components/CommentAttachments";
 export { ChatTypingIndicator, type ChatTypingIndicatorProps } from "./components/ChatTypingIndicator";
 export { appendReplyToTree, appendUniqueRootComments, buildCommentTree, countRootComments, prependUniqueRootComments } from "./threadUtils";
+export { renderRichMessage } from "./utils/renderRichMessage";
 export type {
   ThreadCraftAuthorTypeStyle,
   ThreadCraftAttachment,

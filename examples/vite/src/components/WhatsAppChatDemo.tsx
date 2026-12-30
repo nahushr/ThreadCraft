@@ -1,50 +1,9 @@
 import {
   WhatsAppChat,
-  type GifPickerItem,
   type WhatsAppContact,
   type WhatsAppMessage,
 } from "@simplishelf/threadcraft";
-
-interface LocalSecrets {
-  giphy?: string;
-}
-
-// Optional local secrets file (gitignored). Copy secrets.example.json -> secrets.json.
-const secretModules = import.meta.glob<LocalSecrets>("../../secrets.json", {
-  eager: true,
-  import: "default",
-});
-const giphyKey = (secretModules["../../secrets.json"]?.giphy ?? "").trim();
-
-const searchGiphy = async (query: string): Promise<GifPickerItem[]> => {
-  if (!giphyKey) {
-    throw new Error("Add your giphy key to examples/vite/secrets.json to search GIFs.");
-  }
-  const q = query.trim();
-  const url = q
-    ? `https://api.giphy.com/v1/gifs/search?api_key=${encodeURIComponent(giphyKey)}&q=${encodeURIComponent(q)}&limit=18&rating=g`
-    : `https://api.giphy.com/v1/gifs/trending?api_key=${encodeURIComponent(giphyKey)}&limit=18&rating=g`;
-  const res = await fetch(url);
-  if (!res.ok) throw new Error(`Giphy request failed (${res.status}).`);
-  const json = (await res.json()) as {
-    data?: Array<{
-      id: string;
-      title?: string;
-      images?: {
-        fixed_height_small?: { url?: string };
-        original?: { url?: string };
-      };
-    }>;
-  };
-  return (json.data ?? [])
-    .map((item) => ({
-      id: item.id,
-      title: item.title || "GIF",
-      url: item.images?.original?.url ?? item.images?.fixed_height_small?.url ?? "",
-      previewUrl: item.images?.fixed_height_small?.url ?? item.images?.original?.url ?? "",
-    }))
-    .filter((item) => Boolean(item.url));
-};
+import { searchGifs } from "../integrations";
 
 const FIRST_NAMES = [
   "Priya", "Maya", "Daniel", "Hannah", "Kenji", "Sofia", "Liam", "Amara", "Noah", "Chloe",
@@ -116,7 +75,7 @@ export function WhatsAppChatDemo() {
     <WhatsAppChat
       currentUserName="Alex Morgan"
       contacts={contacts}
-      onSearchGifs={searchGiphy}
+      onSearchGifs={searchGifs}
       onSendMessage={async (_contactId, text, attachments) => {
         await new Promise((resolve) => window.setTimeout(resolve, 450));
         if (attachments?.length) {
