@@ -6,69 +6,216 @@ const SAFE_HTML_TAGS = new Set([
   "table", "thead", "tbody", "tr", "th", "td", "span",
 ]);
 
-const SAFE_URL_RE = /^(https?:|mailto:|\/|#)/i;
+const BLOCKED_HTML_TAGS = new Set(["script", "style", "iframe", "object", "embed"]);
+const HTML_TAGS = [
+  "p", "br", "div", "strong", "b", "em", "i", "ul", "ol", "li", "pre",
+  "code", "table", "blockquote", "a", "h1", "h2", "h3", "h4", "h5", "h6",
+];
 
-const sanitizeHtml = (html: string): string => {
-  if (typeof DOMParser === "undefined") {
-    return html.replace(/<script[\s\S]*?<\/script>/gi, "");
+type KeyFactory = (namespace: string, content: string) => string;
+type InlineKind = "strong" | "strike" | "code" | "link" | "emphasis";
+type ListKind = "ul" | "ol";
+
+interface InlineToken {
+  start: number;
+  end: number;
+  kind: InlineKind;
+  content: string;
+  href?: string;
+}
+
+interface FencedChunk {
+  kind: "code" | "text";
+  content: string;
+}
+
+interface TextRenderState {
+  blocks: ReactNode[];
+  listItems: string[];
+  listKind: ListKind | null;
+  htmlLines: string[];
+  keyFor: KeyFactory;
+}
+
+const hashText = (value: string): string => {
+  let hash = 2166136261;
+  for (const character of value) {
+    hash ^= character.charCodeAt(0);
+    hash = Math.imul(hash, 16777619);
   }
-  const doc = new DOMParser().parseFromString(html, "text/html");
-  const cleanNode = (node: Node): void => {
-    for (const child of Array.from(node.childNodes)) {
-      if (child.nodeType === 1) {
-        const el = child as HTMLElement;
-        const tag = el.tagName.toLowerCase();
-        if (tag === "script" || tag === "style" || tag === "iframe" || tag === "object" || tag === "embed") {
-          el.remove();
-          continue;
-        }
-        if (!SAFE_HTML_TAGS.has(tag)) {
-          // Unwrap unsafe/unknown element but preserve its safe text children
-          cleanNode(el);
-          while (el.firstChild) {
-            node.insertBefore(el.firstChild, el);
-          }
-          el.remove();
-          continue;
-        }
-        for (const attr of Array.from(el.attributes)) {
-          const name = attr.name.toLowerCase();
-          if (tag === "a" && name === "href" && SAFE_URL_RE.test(attr.value.trim())) {
-            el.setAttribute("target", "_blank");
-            el.setAttribute("rel", "noreferrer noopener");
-            continue;
-          }
-          if (tag === "a" && (name === "target" || name === "rel")) continue;
-          el.removeAttribute(attr.name);
-        }
-        cleanNode(el);
-      }
-    }
-  };
-  cleanNode(doc.body);
-  return doc.body.innerHTML;
+  return (hash >>> 0).toString(36);
 };
 
-const renderInlineMarkdown = (text: string, keyPrefix: string): ReactNode[] => {
-  const tokenRe =
-    /(\*\*[^*]+\*\*|__[^_]+__|~~[^~]+~~|`[^`]+`|\[[^\]]+\]\((https?:\/\/[^\s)]+)\)|\*[^*\n]+\*|_[^_\n]+_)/g;
-  const nodes: ReactNode[] = [];
-  let cursor = 0;
-  let match: RegExpExecArray | null;
-  let idx = 0;
+const createKeyFactory = (): KeyFactory => {
+  const occurrences = new Map<string, number>();
+  return (namespace, content) => {
+    const base = `${namespace}-${hashText(content)}`;
+    const occurrence = occurrences.get(base) ?? 0;
+    occurrences.set(base, occurrence + 1);
+    return occurrence === 0 ? base : `${base}-${occurrence}`;
+  };
+};
 
-  while ((match = tokenRe.exec(text)) !== null) {
-    if (match.index > cursor) {
-      nodes.push(text.slice(cursor, match.index));
+const isSafeHref = (href: string): boolean => {
+  const value = href.trim();
+  const protocol = value.toLowerCase();
+  return (
+    protocol.startsWith("https://") ||
+    protocol.startsWith("http://") ||
+    protocol.startsWith("mailto:") ||
+    value.startsWith("#") ||
+    (value.startsWith("/") && !value.startsWith("//"))
+  );
+};
+
+const escapeHtml = (html: string): string =>
+  html
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;")
+    .replaceAll("'", "&#39;");
+
+const sanitizeElementAttributes = (element: HTMLElement): void => {
+  const tag = element.tagName.toLowerCase();
+  const href = tag === "a" ? element.getAttribute("href") : null;
+  for (const attribute of Array.from(element.attributes)) {
+    element.removeAttribute(attribute.name);
+  }
+  if (tag === "a" && href && isSafeHref(href)) {
+    element.setAttribute("href", href.trim());
+    element.setAttribute("target", "_blank");
+    element.setAttribute("rel", "noreferrer noopener");
+  }
+};
+
+const sanitizeElement = (parent: Node, node: Node): void => {
+  if (node.nodeType !== 1) return;
+  const element = node as HTMLElement;
+  const tag = element.tagName.toLowerCase();
+  if (BLOCKED_HTML_TAGS.has(tag)) {
+    element.remove();
+    return;
+  }
+  if (!SAFE_HTML_TAGS.has(tag)) {
+    sanitizeChildren(element);
+    while (element.firstChild) {
+      parent.insertBefore(element.firstChild, element);
     }
-    const token = match[0];
-    const key = `${keyPrefix}-${idx++}`;
-    if ((token.startsWith("**") && token.endsWith("**")) || (token.startsWith("__") && token.endsWith("__"))) {
-      nodes.push(<strong key={key}>{token.slice(2, -2)}</strong>);
-    } else if (token.startsWith("~~") && token.endsWith("~~")) {
-      nodes.push(<del key={key}>{token.slice(2, -2)}</del>);
-    } else if (token.startsWith("`") && token.endsWith("`")) {
-      nodes.push(
+    element.remove();
+    return;
+  }
+  sanitizeElementAttributes(element);
+  sanitizeChildren(element);
+};
+
+const sanitizeChildren = (parent: Node): void => {
+  for (const child of Array.from(parent.childNodes)) {
+    sanitizeElement(parent, child);
+  }
+};
+
+const sanitizeHtml = (html: string): string => {
+  if (typeof DOMParser === "undefined") return escapeHtml(html);
+  const document = new DOMParser().parseFromString(html, "text/html");
+  sanitizeChildren(document.body);
+  return document.body.innerHTML;
+};
+
+const isEscapedAt = (text: string, index: number): boolean => {
+  let slashCount = 0;
+  for (let cursor = index - 1; cursor >= 0 && text[cursor] === "\\"; cursor -= 1) {
+    slashCount += 1;
+  }
+  return slashCount % 2 === 1;
+};
+
+const isSingleEmphasisMarker = (text: string, index: number, marker: string): boolean => {
+  if (marker !== "*" && marker !== "_") return true;
+  return text[index - 1] !== marker && text[index + 1] !== marker;
+};
+
+const findDelimitedToken = (
+  text: string,
+  from: number,
+  marker: string,
+  kind: InlineKind,
+): InlineToken | null => {
+  let opening = text.indexOf(marker, from);
+  while (opening >= 0) {
+    const validOpening = !isEscapedAt(text, opening) && isSingleEmphasisMarker(text, opening, marker);
+    if (validOpening) {
+      const closing = text.indexOf(marker, opening + marker.length);
+      if (
+        closing > opening + marker.length &&
+        !isEscapedAt(text, closing) &&
+        isSingleEmphasisMarker(text, closing, marker)
+      ) {
+        return {
+          start: opening,
+          end: closing + marker.length,
+          kind,
+          content: text.slice(opening + marker.length, closing),
+        };
+      }
+    }
+    opening = text.indexOf(marker, opening + marker.length);
+  }
+  return null;
+};
+
+const isHttpUrl = (value: string): boolean => {
+  const normalized = value.toLowerCase();
+  return normalized.startsWith("https://") || normalized.startsWith("http://");
+};
+
+const containsWhitespace = (value: string): boolean =>
+  Array.from(value).some((character) => character.trim() === "");
+
+const findLinkToken = (text: string, from: number): InlineToken | null => {
+  const opening = text.indexOf("[", from);
+  if (opening < 0 || isEscapedAt(text, opening)) return null;
+  const labelEnd = text.indexOf("](", opening + 1);
+  if (labelEnd <= opening + 1) return null;
+  const urlStart = labelEnd + 2;
+  const closing = text.indexOf(")", urlStart);
+  if (closing <= urlStart) return null;
+  const href = text.slice(urlStart, closing);
+  if (!isHttpUrl(href) || containsWhitespace(href)) return null;
+  return {
+    start: opening,
+    end: closing + 1,
+    kind: "link",
+    content: text.slice(opening + 1, labelEnd),
+    href,
+  };
+};
+
+const findNextInlineToken = (text: string, from: number): InlineToken | null => {
+  const candidates = [
+    findDelimitedToken(text, from, "**", "strong"),
+    findDelimitedToken(text, from, "__", "strong"),
+    findDelimitedToken(text, from, "~~", "strike"),
+    findDelimitedToken(text, from, "`", "code"),
+    findLinkToken(text, from),
+    findDelimitedToken(text, from, "*", "emphasis"),
+    findDelimitedToken(text, from, "_", "emphasis"),
+  ];
+  let earliest: InlineToken | null = null;
+  for (const candidate of candidates) {
+    if (candidate && (!earliest || candidate.start < earliest.start)) earliest = candidate;
+  }
+  return earliest;
+};
+
+const renderInlineToken = (token: InlineToken, key: string): ReactNode => {
+  switch (token.kind) {
+    case "strong":
+      return <strong key={key}>{token.content}</strong>;
+    case "strike":
+      return <del key={key}>{token.content}</del>;
+    case "code":
+      return (
         <code
           key={key}
           style={{
@@ -79,197 +226,272 @@ const renderInlineMarkdown = (text: string, keyPrefix: string): ReactNode[] => {
             fontSize: "0.9em",
           }}
         >
-          {token.slice(1, -1)}
-        </code>,
+          {token.content}
+        </code>
       );
-    } else if (token.startsWith("[")) {
-      const linkMatch = token.match(/^\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)$/);
-      if (linkMatch) {
-        nodes.push(
-          <a
-            key={key}
-            href={linkMatch[2]}
-            target="_blank"
-            rel="noreferrer noopener"
-            style={{ color: "#087d70", textDecoration: "underline" }}
-          >
-            {linkMatch[1]}
-          </a>,
-        );
-      } else {
-        nodes.push(token);
-      }
-    } else if ((token.startsWith("*") && token.endsWith("*")) || (token.startsWith("_") && token.endsWith("_"))) {
-      nodes.push(<em key={key}>{token.slice(1, -1)}</em>);
-    } else {
-      nodes.push(token);
-    }
-    cursor = match.index + token.length;
+    case "link":
+      return (
+        <a
+          key={key}
+          href={token.href}
+          target="_blank"
+          rel="noreferrer noopener"
+          style={{ color: "#087d70", textDecoration: "underline" }}
+        >
+          {token.content}
+        </a>
+      );
+    case "emphasis":
+      return <em key={key}>{token.content}</em>;
   }
+};
 
-  if (cursor < text.length) {
-    nodes.push(text.slice(cursor));
+const renderInlineMarkdown = (text: string, keyFor: KeyFactory): ReactNode[] => {
+  const nodes: ReactNode[] = [];
+  let cursor = 0;
+  while (cursor < text.length) {
+    const token = findNextInlineToken(text, cursor);
+    if (!token) {
+      nodes.push(text.slice(cursor));
+      break;
+    }
+    if (token.start > cursor) nodes.push(text.slice(cursor, token.start));
+    nodes.push(renderInlineToken(token, keyFor("inline", `${token.kind}:${token.content}`)));
+    cursor = token.end;
   }
   return nodes;
 };
 
-const looksLikeHtml = (text: string): boolean =>
-  /<(p|br|div|strong|b|em|i|ul|ol|li|h[1-6]|pre|code|table|blockquote|a)\b[^>]*>/i.test(text);
+const isHtmlLine = (text: string): boolean => {
+  const value = text.toLowerCase();
+  if (!value.startsWith("<") || value.startsWith("</")) return false;
+  const tagText = value.slice(1);
+  return HTML_TAGS.some((tag) => {
+    if (!tagText.startsWith(tag)) return false;
+    const boundary = tagText[tag.length];
+    return boundary === ">" || boundary === "/" || boundary === " ";
+  });
+};
+
+const parseUnorderedItem = (line: string): string | null => {
+  const value = line.trimStart();
+  const marker = value[0];
+  if ((marker !== "-" && marker !== "*") || value[1]?.trim() !== "") return null;
+  return value.slice(2).trimStart();
+};
+
+const parseOrderedItem = (line: string): string | null => {
+  const value = line.trimStart();
+  let digitsEnd = 0;
+  while (digitsEnd < value.length && value.charCodeAt(digitsEnd) >= 48 && value.charCodeAt(digitsEnd) <= 57) {
+    digitsEnd += 1;
+  }
+  if (digitsEnd === 0 || value[digitsEnd] !== "." || value[digitsEnd + 1]?.trim() !== "") return null;
+  return value.slice(digitsEnd + 2).trimStart();
+};
+
+const parseHeading = (line: string): { level: number; content: string } | null => {
+  const value = line.trimStart();
+  let level = 0;
+  while (value[level] === "#" && level < 5) level += 1;
+  if (level < 1 || level > 4 || value[level] !== " ") return null;
+  return { level, content: value.slice(level + 1).trimStart() };
+};
+
+const parseQuote = (line: string): string | null => {
+  const value = line.trimStart();
+  return value.startsWith(">") ? value.slice(1).trimStart() : null;
+};
+
+const isMarkdownBoundaryLine = (line: string): boolean =>
+  parseUnorderedItem(line) !== null ||
+  parseOrderedItem(line) !== null ||
+  parseHeading(line) !== null ||
+  parseQuote(line) !== null ||
+  line.includes("**") ||
+  line.includes("__") ||
+  line.includes("`");
+
+const flushList = (state: TextRenderState): void => {
+  if (!state.listKind || state.listItems.length === 0) return;
+  const ListTag = state.listKind;
+  const items = state.listItems;
+  state.blocks.push(
+    <ListTag
+      key={state.keyFor("list", `${state.listKind}:${items.join("\n")}`)}
+      style={{ margin: "6px 0", paddingLeft: 20 }}
+    >
+      {items.map((item) => (
+        <li key={state.keyFor("list-item", item)} style={{ margin: "2px 0" }}>
+          {renderInlineMarkdown(item, state.keyFor)}
+        </li>
+      ))}
+    </ListTag>,
+  );
+  state.listItems = [];
+  state.listKind = null;
+};
+
+const flushHtml = (state: TextRenderState): void => {
+  if (state.htmlLines.length === 0) return;
+  const html = state.htmlLines.join("\n");
+  state.htmlLines = [];
+  state.blocks.push(
+    <div
+      key={state.keyFor("html", html)}
+      className="tc-rich-html"
+      dangerouslySetInnerHTML={{ __html: sanitizeHtml(html) }}
+    />,
+  );
+};
+
+const appendListItem = (state: TextRenderState, kind: ListKind, item: string): void => {
+  if (state.listKind && state.listKind !== kind) flushList(state);
+  state.listKind = kind;
+  state.listItems.push(item);
+};
+
+const headingFontSize = (level: number): number => {
+  if (level === 1) return 17;
+  if (level === 2) return 15.5;
+  return 14;
+};
+
+const appendMarkdownBlock = (state: TextRenderState, line: string): void => {
+  const heading = parseHeading(line);
+  if (heading) {
+    state.blocks.push(
+      <div
+        key={state.keyFor("heading", `${heading.level}:${heading.content}`)}
+        style={{ fontWeight: 750, fontSize: headingFontSize(heading.level), margin: "8px 0 4px" }}
+      >
+        {renderInlineMarkdown(heading.content, state.keyFor)}
+      </div>,
+    );
+    return;
+  }
+  const quote = parseQuote(line);
+  if (quote !== null) {
+    state.blocks.push(
+      <blockquote
+        key={state.keyFor("quote", quote)}
+        style={{ margin: "6px 0", padding: "4px 10px", borderLeft: "3px solid #087d70", color: "#496456" }}
+      >
+        {renderInlineMarkdown(quote, state.keyFor)}
+      </blockquote>,
+    );
+    return;
+  }
+  state.blocks.push(
+    <p key={state.keyFor("paragraph", line)} style={{ margin: "4px 0" }}>
+      {renderInlineMarkdown(line, state.keyFor)}
+    </p>,
+  );
+};
+
+const processTextLine = (state: TextRenderState, line: string): void => {
+  const trimmed = line.trim();
+  if (isHtmlLine(trimmed) && !trimmed.startsWith("`")) {
+    flushList(state);
+    state.htmlLines.push(line);
+    return;
+  }
+  if (state.htmlLines.length > 0) {
+    if (!trimmed) {
+      flushHtml(state);
+      return;
+    }
+    if (!isMarkdownBoundaryLine(line)) {
+      state.htmlLines.push(line);
+      return;
+    }
+    flushHtml(state);
+  }
+  const unorderedItem = parseUnorderedItem(line);
+  if (unorderedItem !== null) {
+    appendListItem(state, "ul", unorderedItem);
+    return;
+  }
+  const orderedItem = parseOrderedItem(line);
+  if (orderedItem !== null) {
+    appendListItem(state, "ol", orderedItem);
+    return;
+  }
+  flushList(state);
+  if (!trimmed) return;
+  appendMarkdownBlock(state, line);
+};
+
+const renderTextChunk = (text: string, keyFor: KeyFactory): ReactNode[] => {
+  const state: TextRenderState = {
+    blocks: [],
+    listItems: [],
+    listKind: null,
+    htmlLines: [],
+    keyFor,
+  };
+  for (const line of text.split("\n")) processTextLine(state, line);
+  flushList(state);
+  flushHtml(state);
+  return state.blocks;
+};
+
+const splitFencedChunks = (raw: string): FencedChunk[] => {
+  const chunks: FencedChunk[] = [];
+  let cursor = 0;
+  while (cursor < raw.length) {
+    const opening = raw.indexOf("```", cursor);
+    if (opening < 0) {
+      chunks.push({ kind: "text", content: raw.slice(cursor) });
+      break;
+    }
+    if (opening > cursor) chunks.push({ kind: "text", content: raw.slice(cursor, opening) });
+    const codeStart = opening + 3;
+    const closing = raw.indexOf("```", codeStart);
+    if (closing < 0) {
+      chunks.push({ kind: "code", content: raw.slice(codeStart) });
+      break;
+    }
+    chunks.push({ kind: "code", content: raw.slice(codeStart, closing) });
+    cursor = closing + 3;
+  }
+  return chunks;
+};
+
+const renderCodeChunk = (content: string, key: string): ReactNode => {
+  const firstNewline = content.indexOf("\n");
+  const source = firstNewline >= 0 ? content.slice(firstNewline + 1) : content;
+  const code = source.endsWith("\n") ? source.slice(0, -1) : source;
+  return (
+    <pre
+      key={key}
+      style={{
+        margin: "8px 0",
+        padding: "10px 12px",
+        borderRadius: 8,
+        background: "#0f241d",
+        color: "#e6f5ee",
+        overflowX: "auto",
+        fontFamily: "ui-monospace, SFMono-Regular, Menlo, monospace",
+        fontSize: 12.5,
+        lineHeight: 1.5,
+      }}
+    >
+      <code>{code}</code>
+    </pre>
+  );
+};
 
 export function renderRichMessage(raw: string): ReactNode {
   if (!raw) return null;
-
-  // Always split fenced code blocks first so code examples (even HTML) stay literal.
+  const keyFor = createKeyFactory();
   const blocks: ReactNode[] = [];
-  const fenceParts = raw.split(/(```[\s\S]*?```)/g);
-
-  fenceParts.forEach((part, partIdx) => {
-    if (part.startsWith("```") && part.endsWith("```")) {
-      const inner = part.slice(3, -3);
-      const newlineIdx = inner.indexOf("\n");
-      const code = newlineIdx >= 0 ? inner.slice(newlineIdx + 1) : inner;
-      blocks.push(
-        <pre
-          key={`code-${partIdx}`}
-          style={{
-            margin: "8px 0",
-            padding: "10px 12px",
-            borderRadius: 8,
-            background: "#0f241d",
-            color: "#e6f5ee",
-            overflowX: "auto",
-            fontFamily: "ui-monospace, SFMono-Regular, Menlo, monospace",
-            fontSize: 12.5,
-            lineHeight: 1.5,
-          }}
-        >
-          <code>{code.replace(/\n$/, "")}</code>
-        </pre>,
-      );
-      return;
+  for (const chunk of splitFencedChunks(raw)) {
+    if (chunk.kind === "code") {
+      blocks.push(renderCodeChunk(chunk.content, keyFor("code", chunk.content)));
+    } else {
+      blocks.push(...renderTextChunk(chunk.content, keyFor));
     }
-
-    const lines = part.split("\n");
-    let listItems: string[] = [];
-    let listType: "ul" | "ol" | null = null;
-    let htmlBuffer: string[] = [];
-
-    const flushList = (keySuffix: string) => {
-      if (!listType || listItems.length === 0) return;
-      const Tag = listType;
-      blocks.push(
-        <Tag
-          key={`list-${partIdx}-${keySuffix}`}
-          style={{ margin: "6px 0", paddingLeft: 20 }}
-        >
-          {listItems.map((item, i) => (
-            <li key={i} style={{ margin: "2px 0" }}>
-              {renderInlineMarkdown(item, `li-${partIdx}-${keySuffix}-${i}`)}
-            </li>
-          ))}
-        </Tag>,
-      );
-      listItems = [];
-      listType = null;
-    };
-
-    const flushHtml = (keySuffix: string) => {
-      if (htmlBuffer.length === 0) return;
-      const html = htmlBuffer.join("\n");
-      htmlBuffer = [];
-      blocks.push(
-        <div
-          key={`html-${partIdx}-${keySuffix}`}
-          className="tc-rich-html"
-          dangerouslySetInnerHTML={{ __html: sanitizeHtml(html) }}
-        />,
-      );
-    };
-
-    lines.forEach((line, lineIdx) => {
-      const trimmed = line.trim();
-      const ulMatch = line.match(/^\s*[-*]\s+(.*)$/);
-      const olMatch = line.match(/^\s*\d+\.\s+(.*)$/);
-      const headingMatch = line.match(/^(#{1,4})\s+(.*)$/);
-      const quoteMatch = line.match(/^>\s?(.*)$/);
-      const isHtmlLine = looksLikeHtml(trimmed) && !trimmed.startsWith("`");
-
-      if (isHtmlLine) {
-        flushList(String(lineIdx));
-        htmlBuffer.push(line);
-        return;
-      }
-
-      if (htmlBuffer.length > 0 && trimmed === "") {
-        flushHtml(String(lineIdx));
-        return;
-      }
-
-      if (htmlBuffer.length > 0) {
-        if (!ulMatch && !olMatch && !headingMatch && !quoteMatch && !/\*\*|`|__/.test(line)) {
-          htmlBuffer.push(line);
-          return;
-        }
-        flushHtml(String(lineIdx));
-      }
-
-      if (ulMatch) {
-        if (listType && listType !== "ul") flushList(String(lineIdx));
-        listType = "ul";
-        listItems.push(ulMatch[1]);
-        return;
-      }
-      if (olMatch) {
-        if (listType && listType !== "ol") flushList(String(lineIdx));
-        listType = "ol";
-        listItems.push(olMatch[1]);
-        return;
-      }
-
-      flushList(String(lineIdx));
-
-      if (!trimmed) return;
-
-      if (headingMatch) {
-        const level = headingMatch[1].length;
-        blocks.push(
-          <div
-            key={`h-${partIdx}-${lineIdx}`}
-            style={{
-              fontWeight: 750,
-              fontSize: level === 1 ? 17 : level === 2 ? 15.5 : 14,
-              margin: "8px 0 4px",
-            }}
-          >
-            {renderInlineMarkdown(headingMatch[2], `h-${partIdx}-${lineIdx}`)}
-          </div>,
-        );
-      } else if (quoteMatch) {
-        blocks.push(
-          <blockquote
-            key={`q-${partIdx}-${lineIdx}`}
-            style={{
-              margin: "6px 0",
-              padding: "4px 10px",
-              borderLeft: "3px solid #087d70",
-              color: "#496456",
-            }}
-          >
-            {renderInlineMarkdown(quoteMatch[1], `q-${partIdx}-${lineIdx}`)}
-          </blockquote>,
-        );
-      } else {
-        blocks.push(
-          <p key={`p-${partIdx}-${lineIdx}`} style={{ margin: "4px 0" }}>
-            {renderInlineMarkdown(line, `p-${partIdx}-${lineIdx}`)}
-          </p>,
-        );
-      }
-    });
-
-    flushList("end");
-    flushHtml("end");
-  });
-
+  }
   return <div style={{ lineHeight: 1.55 }}>{blocks}</div>;
 }

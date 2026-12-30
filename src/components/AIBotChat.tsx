@@ -216,6 +216,13 @@ export function AIBotChat({
   const sessionTotalTokens = allUsageRows.reduce((sum, r) => sum + r.totalTokens, 0);
   const activeUsageKey = `${activeProvider?.label ?? providerId}:${selectedModel || "preview"}`;
   const activeModelUsage = usageStats[activeUsageKey];
+  let usageSummary = "View details";
+  if (activeModelMeta?.outputTokenLimit) {
+    usageSummary = `In ${Math.round(contextLimit / 1000)}K · Out ${Math.round(activeModelMeta.outputTokenLimit / 1000)}K`;
+  }
+  if (activeModelUsage) {
+    usageSummary = `${activeModelUsage.totalTokens.toLocaleString()} tok · ${activeModelUsage.requests} req`;
+  }
 
   const threadData = useMemo<ThreadCraftData>(
     () => ({
@@ -583,11 +590,7 @@ export function AIBotChat({
             >
               Usage{" "}
               <span>
-                {activeModelUsage
-                  ? `${activeModelUsage.totalTokens.toLocaleString()} tok · ${activeModelUsage.requests} req`
-                  : activeModelMeta?.outputTokenLimit
-                    ? `In ${Math.round(contextLimit / 1000)}K · Out ${Math.round(activeModelMeta.outputTokenLimit / 1000)}K`
-                    : "View details"}
+                {usageSummary}
               </span>
             </button>
           </div>
@@ -627,9 +630,6 @@ export function AIBotChat({
             className={styles.usageOverlay}
             aria-label="Context and token usage"
             onCancel={() => setTelemetryOpen(false)}
-            onClick={(e) => {
-              if (e.target === e.currentTarget) setTelemetryOpen(false);
-            }}
           >
             <div className={styles.telemetryModal}>
               <div className={styles.usageModalHeader}>
