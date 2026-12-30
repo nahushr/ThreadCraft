@@ -1,71 +1,106 @@
 import type { JSX } from "react";
 import type { ThreadCraftData, ThreadCraftVariant } from "../types";
 import { formatDate } from "../utils/formatDate";
-import styles from "./DiscussionHeader.module.scss";
+import styles from "../styles/chat.module.scss";
 
-interface DiscussionHeaderProps {
-  data: ThreadCraftData;
-  variant: ThreadCraftVariant;
+export interface DiscussionHeaderLabels {
+  headerEyebrow?: string;
+  issueHeaderEyebrowTemplate?: string;
+  defaultHeaderTitle?: string;
+  headerAuthorLabel?: string;
+  externalLinkLabel?: string;
 }
 
-const getEyebrow = (data: ThreadCraftData, variant: ThreadCraftVariant): string => {
-  if (variant === "review") return "CUSTOMER REVIEWS";
-  if (variant === "chat") return "AI CHAT";
-  if (data.id == null) return "GITHUB ISSUE";
-  return `GITHUB ISSUE #${data.id}`;
-};
-
-const getDefaultTitle = (variant: ThreadCraftVariant): string => {
-  if (variant === "review") return "Customer reviews";
-  if (variant === "chat") return "AI chat";
-  return "Discussion";
-};
-
-const getAuthorLabel = (variant: ThreadCraftVariant): string => {
-  if (variant === "review") return "Store";
-  if (variant === "chat") return "Assistant";
-  return "Opened by";
-};
-
-const getExternalLinkLabel = (variant: ThreadCraftVariant): string =>
-  variant === "chat" ? "Open chat" : "View on GitHub";
+export interface DiscussionHeaderProps {
+  data: ThreadCraftData;
+  variant: ThreadCraftVariant;
+  labels?: DiscussionHeaderLabels;
+  reviewSummaryLabels?: { totalReviews: string; totalRating: string };
+  reviewCount?: number;
+  averageRating?: number;
+}
 
 const getStatusClassName = (status: string | undefined): string => {
-  if (status === "open") return styles.statusOpen;
-  if (status === "closed") return styles.statusClosed;
+  if (status === "open") return styles.statusOpen ?? "";
+  if (status === "closed") return styles.statusClosed ?? "";
   return "";
 };
 
-const DiscussionHeader = ({ data, variant }: DiscussionHeaderProps): JSX.Element => {
+const StarIcon = () => (
+  <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+    <path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z" />
+  </svg>
+);
+
+export const DiscussionHeader = ({
+  data,
+  variant,
+  labels,
+  reviewSummaryLabels,
+  reviewCount,
+  averageRating,
+}: DiscussionHeaderProps): JSX.Element => {
   const statusValue = data.status?.toLowerCase();
   const statusClass = getStatusClassName(statusValue);
-  const authorLabel = getAuthorLabel(variant);
+  const issueTemplate = labels?.issueHeaderEyebrowTemplate ?? "Issue #{id}";
+  const eyebrow =
+    variant === "review"
+      ? data.brandName ?? data.author
+      : variant === "issue" && data.id != null
+        ? issueTemplate.replace("{id}", String(data.id))
+        : labels?.headerEyebrow ?? (variant === "chat" ? "Conversation" : "Issue thread");
 
   return (
     <header className={styles.header}>
       <div className={styles.content}>
-        <div className={styles.eyebrow}>
-          {getEyebrow(data, variant)}
-        </div>
+        {eyebrow && <div className={styles.eyebrow}>{eyebrow}</div>}
         <h2 className={styles.title}>
-          {data.title || getDefaultTitle(variant)}
+          {data.title || labels?.defaultHeaderTitle || "Discussion"}
         </h2>
-        {data.body && <p className={styles.body}>{data.body}</p>}
+        {data.body &&
+          (typeof data.body === "string" ? (
+            <p className={styles.body}>{data.body}</p>
+          ) : (
+            <div className={styles.body}>{data.body}</div>
+          ))}
         <div className={styles.details}>
           {data.author && (
             <span>
-              {authorLabel} <strong>{data.author}</strong>
+              {labels?.headerAuthorLabel ?? "Opened by"}{" "}
+              <strong>{data.author}</strong>
             </span>
           )}
           {data.createdAt && <time>{formatDate(data.createdAt)}</time>}
           {data.status && (
-            <span className={`${styles.status} ${statusClass}`.trim()}>{data.status}</span>
+            <span className={`${styles.status} ${statusClass}`.trim()}>
+              {data.status}
+            </span>
           )}
         </div>
       </div>
+      {variant === "review" && (
+        <div className={styles.reviewSummary}>
+          <div>
+            <span>{reviewSummaryLabels?.totalReviews ?? "Total reviews"}</span>
+            <strong>{reviewCount ?? 0}</strong>
+          </div>
+          <div>
+            <span>{reviewSummaryLabels?.totalRating ?? "Total rating"}</span>
+            <strong>
+              <StarIcon />
+              {averageRating == null ? "—" : `${averageRating.toFixed(1)}/5`}
+            </strong>
+          </div>
+        </div>
+      )}
       {data.url && (
-        <a className={styles.externalLink} href={data.url} target="_blank" rel="noreferrer">
-          {getExternalLinkLabel(variant)} <span aria-hidden="true">↗</span>
+        <a
+          className={styles.externalLink}
+          href={data.url}
+          target="_blank"
+          rel="noreferrer"
+        >
+          {labels?.externalLinkLabel ?? "Open link"} <span aria-hidden="true">↗</span>
         </a>
       )}
     </header>

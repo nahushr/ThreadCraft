@@ -3,3 +3,5 @@ dist/
 coverage/
 examples/vite/dist/
 .DS_Store
+secrets.json
+**/secrets.json

@@ -1,7 +1,8 @@
 import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from "react";
-import type { JSX } from "react";
+import type { CSSProperties, JSX } from "react";
 import type {
   ThreadCraftComment,
+  ThreadCraftChatBackground,
   ThreadCraftDiscussionProps,
   ThreadCraftId,
   ThreadCraftReplyAuthorType,
@@ -15,11 +16,13 @@ import {
   prependUniqueRootComments,
 } from "./threadUtils";
 import { normalizeReactions } from "./utils/reactions";
-import CommentComposer from "./components/CommentComposer";
-import CommentThread from "./components/CommentThread";
-import DiscussionHeader from "./components/DiscussionHeader";
-import ChatTypingIndicator from "./components/ChatTypingIndicator";
-import ChatProviderControls from "./components/ChatProviderControls";
+import { ChatTypingIndicator } from "./components/ChatTypingIndicator";
+import { CommentThread, type CommentThreadProps } from "./components/CommentThread";
+import { DiscussionHeader } from "./components/DiscussionHeader";
+import {
+  ChatProviderControls,
+  CommentComposer,
+} from "@simplishelf/polyform";
 import styles from "./ThreadedDiscussion.module.scss";
 
 let fallbackCommentIdSequence = 0;
@@ -118,6 +121,29 @@ const getLoadErrorText = (
   if (override) return override;
   if (variant === "chat") return "Could not load older messages. Please try again.";
   return "Could not load more comments. Please try again.";
+};
+
+const escapeCssUrl = (value: string): string =>
+  value.replace(/["\\\r\n]/g, (character) => `\\${character}`);
+
+const getChatBackgroundStyle = (
+  background?: ThreadCraftChatBackground,
+): CSSProperties | undefined => {
+  if (!background) return undefined;
+  if (background.type === "color") {
+    return { backgroundColor: background.value };
+  }
+
+  const source = background.src.trim();
+  if (!source) return undefined;
+
+  return {
+    backgroundColor: background.fallbackColor,
+    backgroundImage: `url("${escapeCssUrl(source)}")`,
+    backgroundPosition: background.position ?? "center",
+    backgroundRepeat: background.repeat ?? "no-repeat",
+    backgroundSize: background.size ?? "cover",
+  };
 };
 
 interface DiscussionConversationProps {
@@ -322,8 +348,9 @@ const DiscussionConversation = ({
             showRating={showRating}
             allowReplies={allowReplies}
             allowReactions={allowReactions}
+            allowCustomReactions={allowReactions}
             variant={variant}
-            renderCommentBody={renderCommentBody}
+            renderCommentBody={renderCommentBody as CommentThreadProps["renderCommentBody"]}
             onReply={onReply}
             reactionCounts={reactionCounts}
             selectedReactions={selectedReactions}
@@ -336,6 +363,7 @@ const DiscussionConversation = ({
       </section>
       {(allowNewComments || (allowReplies && replyingTo != null)) && (
         <CommentComposer
+          className={styles.composerPanel}
           variant={variant}
           showRating={showRating}
           allowRatingInput={allowRatingInput}
@@ -373,6 +401,7 @@ const Discussion = ({
   data,
   variant: requestedVariant,
   currentUser = "You",
+  chatBackground,
   showHeader = true,
   initialRootLimit = 50,
   loadMoreCount,
@@ -458,6 +487,7 @@ const Discussion = ({
     : chatProviders[0]?.id ?? "";
   const resolvedChatModel = selectedChatModel ?? localChatModel;
   const hasChatProviderControls = isChat && showChatProviderControls && chatProviders.length > 0;
+  const chatBackgroundStyle = isChat ? getChatBackgroundStyle(chatBackground) : undefined;
 
   useEffect(() => {
     if (controlledComments) {
@@ -641,7 +671,10 @@ const Discussion = ({
     if (parentId != null) {
       setComments((current) => appendReplyToTree(current, parentId, comment));
     } else {
-      scrollIntent.current = { kind: "bottom" };
+      scrollIntent.current = newCommentPosition === "start" ? { kind: "top" } as unknown as typeof scrollIntent.current : { kind: "bottom" };
+      if (newCommentPosition === "start" && streamRef.current) {
+        streamRef.current.scrollTop = 0;
+      }
       setComments((current) => newCommentPosition === "start"
         ? [comment, ...current]
         : [...current, comment]);
@@ -724,6 +757,7 @@ const Discussion = ({
     <section
       aria-label={getSectionLabel(variant)}
       className={[styles.root, isChat ? styles.chatRoot : ""].filter(Boolean).join(" ")}
+      style={chatBackgroundStyle}
     >
       {showHeader && <DiscussionHeader data={data} variant={variant} />}
 

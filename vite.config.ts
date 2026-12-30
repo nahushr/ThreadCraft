@@ -14,7 +14,13 @@ export default defineConfig({
       cssFileName: "threadcraft",
     },
     rollupOptions: {
-      external: ["react", "react-dom", "react/jsx-runtime", "react-native"],
+      external: [
+        "react",
+        "react-dom",
+        "react/jsx-runtime",
+        "react-native",
+        "@simplishelf/polyform",
+      ],
     },
   },
 });

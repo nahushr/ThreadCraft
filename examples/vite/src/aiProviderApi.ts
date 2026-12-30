@@ -1,6 +1,6 @@
 import type { ThreadCraftChatModel } from "@simplishelf/threadcraft";
 
-export type ExampleAiProvider = "gemini" | "groq";
+export type ExampleAiProvider = "gemini" | "groq" | "openai";
 export interface ExampleChatMessage {
   role: "user" | "assistant";
   content: string;
@@ -40,7 +40,7 @@ interface GeminiModelResponse {
   nextPageToken?: string;
 }
 
-interface GroqModelResponse {
+interface OpenAiCompatModelResponse {
   data?: Array<{ id?: string; active?: boolean }>;
 }
 
@@ -48,24 +48,32 @@ export async function loadProviderModels(
   provider: ExampleAiProvider,
   apiKey: string,
 ): Promise<ThreadCraftChatModel[]> {
-  if (!apiKey.trim()) throw new Error(`Enter a ${providerLabel(provider)} API key first.`);
-  if (provider === "groq") return loadGroqModels(apiKey.trim());
+  if (!apiKey.trim()) throw new Error(`Add a ${providerLabel(provider)} API key to examples/vite/secrets.json first.`);
+  if (provider === "groq") return loadOpenAiCompatModels("https://api.groq.com/openai/v1/models", apiKey.trim(), "Groq");
+  if (provider === "openai") return loadOpenAiCompatModels("https://api.openai.com/v1/models", apiKey.trim(), "OpenAI");
   return loadGeminiModels(apiKey.trim());
 }
 
-const providerLabel = (provider: ExampleAiProvider): string =>
-  provider === "gemini" ? "Gemini" : "Groq";
+const providerLabel = (provider: ExampleAiProvider): string => {
+  if (provider === "gemini") return "Gemini";
+  if (provider === "openai") return "OpenAI";
+  return "Groq";
+};
 
-const loadGroqModels = async (apiKey: string): Promise<ThreadCraftChatModel[]> => {
-  const result = await requestJson<GroqModelResponse>("https://api.groq.com/openai/v1/models", {
+const loadOpenAiCompatModels = async (
+  endpoint: string,
+  apiKey: string,
+  label: string,
+): Promise<ThreadCraftChatModel[]> => {
+  const result = await requestJson<OpenAiCompatModelResponse>(endpoint, {
     headers: { Authorization: `Bearer ${apiKey}` },
   });
   const models = (result.data ?? [])
     .filter((model) => model.id && model.active !== false)
-    .filter((model) => !/(whisper|speech|tts|embedding)/i.test(model.id ?? ""))
+    .filter((model) => !/(whisper|speech|tts|embedding|dall-e|moderation|audio|realtime|transcribe)/i.test(model.id ?? ""))
     .map(({ id }) => ({ id: id as string, label: id as string }))
     .sort((left, right) => left.id.localeCompare(right.id));
-  if (models.length === 0) throw new Error("No active text chat models were returned for this Groq key.");
+  if (models.length === 0) throw new Error(`No active text chat models were returned for this ${label} key.`);
   return models;
 };
 
@@ -107,7 +115,7 @@ interface GeminiGenerationResponse {
   candidates?: Array<{ content?: { parts?: Array<{ text?: string }> } }>;
 }
 
-interface GroqCompletionResponse {
+interface OpenAiCompatCompletionResponse {
   choices?: Array<{ message?: { content?: string } }>;
 }
 
@@ -117,7 +125,7 @@ export async function generateProviderReply(
   apiKey: string,
   history: ExampleChatMessage[],
 ): Promise<string> {
-  if (!apiKey.trim()) throw new Error("Enter an API key before sending a message.");
+  if (!apiKey.trim()) throw new Error(`Add a ${providerLabel(provider)} API key to examples/vite/secrets.json before sending a message.`);
   if (!model) throw new Error("Load models and choose one before sending a message.");
 
   if (provider === "gemini") {
@@ -145,7 +153,11 @@ export async function generateProviderReply(
     return answer;
   }
 
-  const result = await requestJson<GroqCompletionResponse>("https://api.groq.com/openai/v1/chat/completions", {
+  const endpoint = provider === "openai"
+    ? "https://api.openai.com/v1/chat/completions"
+    : "https://api.groq.com/openai/v1/chat/completions";
+
+  const result = await requestJson<OpenAiCompatCompletionResponse>(endpoint, {
     method: "POST",
     headers: {
       Authorization: `Bearer ${apiKey.trim()}`,
@@ -157,6 +169,6 @@ export async function generateProviderReply(
     }),
   });
   const answer = result.choices?.[0]?.message?.content?.trim();
-  if (!answer) throw new Error("Groq returned an empty response. Try a different model or prompt.");
+  if (!answer) throw new Error(`${providerLabel(provider)} returned an empty response. Try a different model or prompt.`);
   return answer;
 }

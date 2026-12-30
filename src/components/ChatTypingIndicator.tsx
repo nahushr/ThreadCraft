@@ -1,13 +1,19 @@
 import type { JSX } from "react";
-import styles from "./ChatTypingIndicator.module.scss";
+import styles from "../styles/chat.module.scss";
 
-interface ChatTypingIndicatorProps {
+export interface ChatTypingIndicatorProps {
   label?: string;
 }
 
-const ChatTypingIndicator = ({ label = "AI assistant is thinking" }: ChatTypingIndicatorProps): JSX.Element => (
+export const ChatTypingIndicator = ({
+  label = "Assistant is typing...",
+}: ChatTypingIndicatorProps): JSX.Element => (
   <output aria-label={label} className={styles.indicator}>
-    <span aria-hidden="true" className={styles.dots}><i /><i /><i /></span>
+    <span aria-hidden="true" className={styles.dots}>
+      <i />
+      <i />
+      <i />
+    </span>
     <span>{label}</span>
   </output>
 );

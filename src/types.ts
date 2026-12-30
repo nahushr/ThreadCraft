@@ -26,6 +26,7 @@ export interface ThreadCraftAuthorTypeStyle {
   avatarBackgroundColor?: string;
   avatarTextColor?: string;
   avatarBorderColor?: string;
+  avatarIcon?: ReactNode;
 }
 
 /** A discussion node. Supply `replies` for nested JSON or parent/quote IDs for flat API data. */
@@ -38,6 +39,7 @@ export interface ThreadCraftComment {
   avatarBackgroundColor?: string;
   avatarTextColor?: string;
   avatarBorderColor?: string;
+  avatarIcon?: ReactNode;
   cardColor?: string;
   cardBorderColor?: string;
   cardTextColor?: string;
@@ -61,6 +63,8 @@ export interface ThreadCraftData {
   id?: ThreadCraftId;
   kind?: ThreadCraftVariant;
   title: string;
+  subtitle?: string;
+  brandName?: string;
   author?: string;
   authorAvatarUrl?: string;
   createdAt?: string;
@@ -131,6 +135,24 @@ export interface ThreadCraftChatProviderOption {
   models?: ThreadCraftChatModel[];
 }
 
+export interface ThreadCraftChatColorBackground {
+  type: "color";
+  value: string;
+}
+
+export interface ThreadCraftChatImageBackground {
+  type: "image";
+  src: string;
+  fallbackColor?: string;
+  position?: string;
+  size?: string;
+  repeat?: "repeat" | "repeat-x" | "repeat-y" | "no-repeat" | "space" | "round";
+}
+
+export type ThreadCraftChatBackground =
+  | ThreadCraftChatColorBackground
+  | ThreadCraftChatImageBackground;
+
 export interface ThreadCraftLoadChatModelsRequest {
   provider: string;
   /** May be omitted when a host loads models through its own authenticated backend. */
@@ -141,6 +163,8 @@ export interface ThreadCraftDiscussionProps {
   data: ThreadCraftData;
   variant?: ThreadCraftVariant;
   currentUser?: string;
+  /** Background for chat mode. Omit to keep the default surface background. */
+  chatBackground?: ThreadCraftChatBackground;
   /** Whether to render the issue/review metadata card. Defaults to true. */
   showHeader?: boolean;
   /** Root comments shown on first render. Defaults to 50. */

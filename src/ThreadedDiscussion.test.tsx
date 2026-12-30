@@ -8,6 +8,44 @@ import type { ThreadCraftComment, ThreadCraftData } from "./types";
 afterEach(cleanup);
 
 describe("ThreadedDiscussion examples", () => {
+  it("accepts color and image backgrounds for chat mode", () => {
+    const data: ThreadCraftData = {
+      kind: "chat",
+      title: "AI assistant",
+      comments: [],
+    };
+    const { container, rerender } = render(
+      <ChatThread
+        data={data}
+        showHeader={false}
+        showStreamHeading={false}
+        allowNewComments={false}
+        chatBackground={{ type: "color", value: "#123456" }}
+      />,
+    );
+
+    const root = container.querySelector('section[aria-label="Chat conversation"]');
+    expect(root?.getAttribute("style")).toContain("background-color");
+
+    rerender(
+      <ChatThread
+        data={data}
+        showHeader={false}
+        showStreamHeading={false}
+        allowNewComments={false}
+        chatBackground={{
+          type: "image",
+          src: "https://example.com/chat-background.png",
+          position: "top",
+          size: "contain",
+        }}
+      />,
+    );
+
+    expect(root?.getAttribute("style")).toContain("background-image");
+    expect(root?.getAttribute("style")).toContain("chat-background.png");
+  });
+
   it("keeps chat timestamps inside each bubble and hides emoji controls by default", () => {
     const data: ThreadCraftData = {
       kind: "chat",

@@ -1,233 +1,172 @@
-import { useMemo, useState } from "react";
-import { ChatThread, GitHubIssueThread, prependUniqueRootComments, ReviewThread } from "@simplishelf/threadcraft";
-import type { ThreadCraftComment, ThreadCraftData, ThreadCraftLoadMoreRequest, ThreadCraftLoadMoreResult, ThreadCraftSubmitPayload } from "@simplishelf/threadcraft";
-import issueFixture from "./test-data/github-issue.json";
-import reviewFixture from "./test-data/reviews.json";
-import aiChatFixture from "./test-data/ai-chat.json";
-import { fetchMoreAiMessages, fetchMoreIssueComments, fetchMoreReviews } from "./mockApi";
-import { generateProviderReply, loadProviderModels } from "./aiProviderApi";
-import type { ExampleAiProvider } from "./aiProviderApi";
+import "./styles/showcase.scss";
+import { ShowcaseShell, type ShowcaseSection } from "./components/ShowcaseShell";
+import { IntroOverviewDemo } from "./components/IntroOverviewDemo";
+import introOverviewCode from "./components/IntroOverviewDemo.tsx?raw";
+import { SupportIssueThreadDemo } from "./components/SupportIssueThreadDemo";
+import supportIssueThreadCode from "./components/SupportIssueThreadDemo.tsx?raw";
+import { ReviewsFullDemo } from "./components/ReviewsFullDemo";
+import reviewsFullCode from "./components/ReviewsFullDemo.tsx?raw";
+import { AiChatDemo } from "./components/AiChatDemo";
+import aiChatCode from "./components/AiChatDemo.tsx?raw";
+import { CustomChatDemo } from "./components/CustomChatDemo";
+import customChatCode from "./components/CustomChatDemo.tsx?raw";
+import { WhatsAppChatDemo } from "./components/WhatsAppChatDemo";
+import whatsAppChatCode from "./components/WhatsAppChatDemo.tsx?raw";
+import { GroupChatDemo } from "./components/GroupChatDemo";
+import groupChatCode from "./components/GroupChatDemo.tsx?raw";
 
-type ExampleMode = "issue" | "review" | "chat";
-type PreviewMode = "desktop" | "phone";
+const IconInfo = () => (
+  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <circle cx="12" cy="12" r="10" /><line x1="12" y1="16" x2="12" y2="12" /><line x1="12" y1="8" x2="12.01" y2="8" />
+  </svg>
+);
 
-const FIRST_PAGE_SIZE = 50;
-const issueFixtureData = issueFixture as ThreadCraftData;
-const reviewFixtureData = reviewFixture as ThreadCraftData;
-const aiChatFixtureData = aiChatFixture as ThreadCraftData;
-const issueData: ThreadCraftData = {
-  ...issueFixtureData,
-  comments: issueFixtureData.comments.slice(0, FIRST_PAGE_SIZE),
-  hasMore: issueFixtureData.comments.length > FIRST_PAGE_SIZE,
-  totalRootComments: issueFixtureData.comments.length,
-};
-const reviewData: ThreadCraftData = {
-  ...reviewFixtureData,
-  comments: reviewFixtureData.comments.slice(0, FIRST_PAGE_SIZE),
-  hasMore: reviewFixtureData.comments.length > FIRST_PAGE_SIZE,
-  totalRootComments: reviewFixtureData.comments.length,
-};
+const IconSupport = () => (
+  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <circle cx="12" cy="12" r="10" /><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3" /><line x1="12" y1="17" x2="12.01" y2="17" />
+  </svg>
+);
+
+const IconStar = () => (
+  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
+  </svg>
+);
+
+const IconChat = () => (
+  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+  </svg>
+);
+
+const sections: readonly ShowcaseSection[] = [
+  {
+    id: "introduction",
+    group: "Getting Started",
+    label: "Introduction",
+    description: "Overview of ThreadCraft's conversation components, variants, and quick-start setup.",
+    icon: <IconInfo />,
+    items: [
+      {
+        id: "overview",
+        name: "What is ThreadCraft",
+        description: "One React package for GitHub issue discussions, product reviews, and AI or support chat threads.",
+        tags: ["Overview", "React", "TypeScript"],
+        code: introOverviewCode,
+        render: () => <IntroOverviewDemo />,
+      },
+    ],
+  },
+  {
+    id: "support-issue",
+    group: "Threads & Conversations",
+    label: "Support Issue Thread",
+    description: "OpsCards-styled support ticket & issue thread powered by PolyForm with nested replies, reactions, and composer.",
+    icon: <IconSupport />,
+    verified: true,
+    items: [
+      {
+        id: "support-issue-thread",
+        name: "SupportIssueThread",
+        description: "Support issue discussion using the GitHub issue thread data and OpsCards emerald/role-chip styling.",
+        code: supportIssueThreadCode,
+        allowDeviceToggle: true,
+        render: () => <SupportIssueThreadDemo />,
+      },
+    ],
+  },
+  {
+    id: "reviews",
+    group: "Threads & Conversations",
+    label: "Product Reviews",
+    description: "Customer review feeds with star ratings, verified buyer badges, and seller replies.",
+    icon: <IconStar />,
+    verified: true,
+    items: [
+      {
+        id: "reviews-full",
+        name: "ReviewThread",
+        description: "Full paginated customer review stream with star ratings and threaded replies.",
+        code: reviewsFullCode,
+        allowDeviceToggle: true,
+        render: () => <ReviewsFullDemo />,
+      },
+    ],
+  },
+  {
+    id: "chat",
+    group: "Threads & Conversations",
+    label: "AI Chat",
+    description: "Live AI assistant chat thread with provider/model controls, API key input, and typing indicators.",
+    icon: <IconChat />,
+    verified: true,
+    items: [
+      {
+        id: "ai-chat",
+        name: "AIBotChat",
+        description: "Assistant chat workspace with chat history, inline rename/delete, provider & model switcher, context meter, and usage details.",
+        code: aiChatCode,
+        allowDeviceToggle: true,
+        render: () => <AiChatDemo />,
+      },
+    ],
+  },
+  {
+    id: "support-chat",
+    group: "Threads & Conversations",
+    label: "Support Chat",
+    description: "Customer support chat thread with a custom tinted background and typing indicator.",
+    icon: <IconChat />,
+    verified: true,
+    items: [
+      {
+        id: "custom-chat",
+        name: "ChatThread",
+        description: "Support chat demo with a tinted emerald background and simulated typing indicator.",
+        code: customChatCode,
+        allowDeviceToggle: true,
+        render: () => <CustomChatDemo />,
+      },
+    ],
+  },
+  {
+    id: "whatsapp-chat",
+    group: "Threads & Conversations",
+    label: "WhatsApp Chat",
+    description: "WhatsApp-style messenger with searchable contact sidebar, avatars, unread badges, replies, reactions, and PolyForm emoji picker.",
+    icon: <IconChat />,
+    verified: true,
+    items: [
+      {
+        id: "whatsapp-chat-demo",
+        name: "WhatsAppChat",
+        description: "Two-pane messenger UI with live contact search, All/Unread tabs, reply quoting, emoji reactions, GIFs, and attachments.",
+        code: whatsAppChatCode,
+        allowDeviceToggle: true,
+        render: () => <WhatsAppChatDemo />,
+      },
+    ],
+  },
+  {
+    id: "group-chat",
+    group: "Threads & Conversations",
+    label: "Group Chat",
+    description: "Multi-participant team chat with member list drawer, role badges, reply quoting, and reactions.",
+    icon: <IconChat />,
+    verified: true,
+    items: [
+      {
+        id: "group-chat-demo",
+        name: "GroupChat",
+        description: "Multi-user group room with toggleable members drawer, online dots, replies, reactions, and circular composer buttons.",
+        code: groupChatCode,
+        allowDeviceToggle: true,
+        render: () => <GroupChatDemo />,
+      },
+    ],
+  },
+];
 
 export default function App() {
-  const [mode, setMode] = useState<ExampleMode>("issue");
-  const [previewMode, setPreviewMode] = useState<PreviewMode>("desktop");
-  const [chatMessages, setChatMessages] = useState<ThreadCraftComment[]>(aiChatFixtureData.comments);
-  const [chatHasMore, setChatHasMore] = useState(aiChatFixtureData.hasMore ?? false);
-  const [chatSubmitting, setChatSubmitting] = useState(false);
-  const [chatProvider, setChatProvider] = useState<ExampleAiProvider>("gemini");
-  const [chatModel, setChatModel] = useState("");
-  const [chatApiKeys, setChatApiKeys] = useState<Record<ExampleAiProvider, string>>({ gemini: "", groq: "" });
-  const chatProviders = [
-    { id: "gemini", label: "Google Gemini", apiKey: chatApiKeys.gemini },
-    { id: "groq", label: "Groq", apiKey: chatApiKeys.groq },
-  ];
-  const chatData = useMemo<ThreadCraftData>(() => ({
-    ...aiChatFixtureData,
-    comments: chatMessages,
-    hasMore: chatHasMore,
-  }), [chatHasMore, chatMessages]);
-  const onSubmit = async (payload: ThreadCraftSubmitPayload): Promise<void> => {
-    await new Promise((resolve) => window.setTimeout(resolve, 250));
-    console.info("Example comment payload:", payload);
-  };
-  const onSubmitChat = async (payload: ThreadCraftSubmitPayload): Promise<void> => {
-    const submittedAt = Date.now();
-    const provider = (payload.chatProvider ?? chatProvider) as ExampleAiProvider;
-    const model = payload.chatModel ?? chatModel;
-    const apiKey = chatApiKeys[provider];
-    setChatSubmitting(true);
-    setChatMessages((current) => [...current, {
-      id: `demo-user-${submittedAt}`,
-      author: "Alex Morgan",
-      authorType: "user",
-      isMine: true,
-      text: payload.text,
-      createdAt: new Date(submittedAt).toISOString(),
-    }]);
-    try {
-      const history = [
-        ...chatMessages.map((message): { role: "user" | "assistant"; content: string } => ({
-          role: message.isMine || message.authorType === "user" ? "user" : "assistant",
-          content: message.text ?? message.body ?? "",
-        })),
-        { role: "user" as const, content: payload.text },
-      ];
-      const response = await generateProviderReply(provider, model, apiKey, history);
-      setChatMessages((current) => [...current, {
-        id: `demo-assistant-${submittedAt}`,
-        author: "AI Assistant",
-        authorType: "assistant",
-        text: response,
-        createdAt: new Date().toISOString(),
-      }]);
-    } catch (error) {
-      setChatMessages((current) => [...current, {
-        id: `demo-assistant-error-${submittedAt}`,
-        author: "AI Assistant",
-        authorType: "assistant",
-        text: error instanceof Error ? error.message : "Could not get a response from the selected provider.",
-        createdAt: new Date().toISOString(),
-      }]);
-    } finally {
-      setChatSubmitting(false);
-    }
-  };
-  const onLoadOlderChatMessages = async (
-    request: ThreadCraftLoadMoreRequest,
-  ): Promise<ThreadCraftLoadMoreResult> => {
-    const page = await fetchMoreAiMessages(request);
-    setChatMessages((current) => prependUniqueRootComments(current, page.comments));
-    setChatHasMore(page.hasMore ?? false);
-    return page;
-  };
-
-  const discussions = {
-    issue: (
-      <GitHubIssueThread
-        data={issueData}
-        currentUser="Alex Morgan"
-        showHeader={false}
-        initialRootLimit={50}
-        loadMoreCount={50}
-        onLoadMore={fetchMoreIssueComments}
-        onSubmitComment={onSubmit}
-      />
-    ),
-    review: (
-      <ReviewThread
-        data={reviewData}
-        currentUser="Alex Morgan"
-        showHeader={false}
-        initialRootLimit={50}
-        loadMoreCount={50}
-        onLoadMore={fetchMoreReviews}
-        onSubmitComment={onSubmit}
-      />
-    ),
-    chat: (
-      <ChatThread
-      data={chatData}
-      currentUser="Alex Morgan"
-      showHeader={false}
-      showStreamHeading={false}
-      initialRootLimit={50}
-      loadMoreCount={50}
-      loadMoreLabel="Load older messages"
-      allowReplies={false}
-      allowReactions={false}
-      allowEmoji={false}
-      allowAttachments={false}
-      controlledComments
-      showChatProviderControls
-      chatProviders={chatProviders}
-      showChatApiKeyInput
-      selectedChatProvider={chatProvider}
-      selectedChatModel={chatModel}
-      onChatProviderChange={(provider) => setChatProvider(provider as ExampleAiProvider)}
-      onChatModelChange={setChatModel}
-      onChatApiKeyChange={(provider, apiKey) => {
-        if (provider === "gemini" || provider === "groq") {
-          setChatApiKeys((current) => ({ ...current, [provider]: apiKey }));
-        }
-      }}
-      onLoadChatModels={({ provider, apiKey }) => loadProviderModels(provider as ExampleAiProvider, apiKey ?? "")}
-      typingIndicator={chatSubmitting}
-      onLoadMore={onLoadOlderChatMessages}
-      onSubmitComment={onSubmitChat}
-      />
-    ),
-  };
-  const discussion = discussions[mode];
-
-  return (
-    <main className="demo-shell">
-      <header className="demo-topbar">
-        <div>
-          <div className="demo-mark">TC</div>
-          <span>ThreadCraft</span>
-          <span className="demo-topbar__tag">React example</span>
-        </div>
-        <span className="demo-live"><i /> Local demo · :7002</span>
-      </header>
-
-      <section className="demo-intro">
-        <p className="demo-kicker">CONVERSATIONS FOR REACT</p>
-        <h1>One package, three conversation use cases.</h1>
-        <p>Pass JSON data, then connect your own submit and history functions.</p>
-      </section>
-
-      <nav className="demo-tabs" aria-label="Choose a demo">
-        <button className={mode === "issue" ? "selected" : ""} onClick={() => setMode("issue")} type="button">GitHub issue</button>
-        <button className={mode === "review" ? "selected" : ""} onClick={() => setMode("review")} type="button">Product reviews</button>
-        <button className={mode === "chat" ? "selected" : ""} onClick={() => setMode("chat")} type="button">AI chat</button>
-      </nav>
-
-      <div className="demo-preview-toolbar">
-        <div className="demo-preview-toolbar__copy">
-          <strong>Live component preview</strong>
-          <span>{previewMode === "phone" ? "Phone-sized responsive view" : "Full-width desktop view"}</span>
-        </div>
-        <fieldset className="demo-preview-toggle">
-          <legend className="screen-reader-only">Preview size</legend>
-          <button
-            aria-pressed={previewMode === "desktop"}
-            className={previewMode === "desktop" ? "selected" : ""}
-            type="button"
-            onClick={() => setPreviewMode("desktop")}
-          >
-            <span aria-hidden="true" className="demo-device-icon demo-device-icon--desktop" />{" "}
-            Desktop
-          </button>
-          <button
-            aria-pressed={previewMode === "phone"}
-            className={previewMode === "phone" ? "selected" : ""}
-            type="button"
-            onClick={() => setPreviewMode("phone")}
-          >
-            <span aria-hidden="true" className="demo-device-icon demo-device-icon--phone" />{" "}
-            Phone
-          </button>
-        </fieldset>
-      </div>
-
-      <div className={`demo-preview ${previewMode === "phone" ? "demo-preview--phone" : ""}`}>
-        {previewMode === "phone" && (
-          <div className="demo-phone-status" aria-hidden="true">
-            <span>9:41</span>
-            <span className="demo-phone-notch" />
-            <span className="demo-phone-status__icons">••• ▰</span>
-          </div>
-        )}
-        <section
-          aria-label={previewMode === "phone" ? "Phone-sized conversation preview" : undefined}
-          className={`demo-panel ${mode === "chat" ? "demo-panel--chat" : ""} ${previewMode === "phone" ? "demo-panel--phone" : ""}`.trim()}
-        >
-          {discussion}
-        </section>
-        {previewMode === "phone" && <div className="demo-phone-home" aria-hidden="true" />}
-      </div>
-
-      <footer className="demo-footer">Issue and review fixtures are checked-in JSON with delayed mock pagination. AI chat uses your selected Gemini or Groq key in this browser session.</footer>
-    </main>
-  );
+  return <ShowcaseShell sections={sections} version="v0.2.9" />;
 }

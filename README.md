@@ -23,7 +23,26 @@
 |---|---|---|
 | GitHub issue | [github-issue.json](examples/vite/src/test-data/github-issue.json) | Nested replies, reactions, attachments, async “See more” |
 | Product review | [reviews.json](examples/vite/src/test-data/reviews.json) | Ratings, business replies, async “See more” |
-| AI chat | [ai-chat.json](examples/vite/src/test-data/ai-chat.json) | Provider/model selectors, Gemini and Groq key entry, live replies, top-paged history |
+| AI chat | [ai-chat.json](examples/vite/src/test-data/ai-chat.json) | Provider/model selectors, Groq/Gemini/OpenAI keys from `secrets.json`, live replies |
+
+### Local AI API keys (`secrets.json`)
+
+The **AIBotChat** example reads API keys automatically from `examples/vite/secrets.json` (gitignored so keys are never committed):
+
+1. Copy or rename `examples/vite/secrets.example.json` to `examples/vite/secrets.json`:
+   ```sh
+   cp examples/vite/secrets.example.json examples/vite/secrets.json
+   ```
+2. Add your keys for any providers you want to use:
+   ```json
+   {
+     "groq": "gsk_...",
+     "gemini": "AIza...",
+     "openai": "sk-...",
+     "giphy": "..."
+   }
+   ```
+3. Restart/refresh the example app (`http://localhost:7002/`). Click **Refresh** next to **Model** in the **AI Chat** tab to load live models for the selected provider. If a key is left empty, the demo falls back to preview responses.
 
 ## Install and import
 
@@ -135,6 +154,7 @@ The native entry uses React Native components and does not require the CSS impor
 | `data` | `ThreadCraftData` | Required | Metadata and initial comments |
 | `variant` | `"issue" \| "review" \| "chat"` | `data.kind ?? "issue"` | Used by `ThreadedDiscussion`; wrapper components select their own variant |
 | `currentUser` | `string` | `"You"` | Author for locally created comments |
+| `chatBackground` | `ThreadCraftChatBackground` | Default surface | Chat background; use `{ type: "color", value: "..." }` or `{ type: "image", src: "..." }` |
 | `showHeader` | `boolean` | `true` | Show the issue, product, or chat header |
 | `initialRootLimit` | `number` | `50` | Root comments shown first; their nested replies remain visible |
 | `loadMoreCount` | `number` | `initialRootLimit` or `50` | Root comments revealed or requested per “See more” |
