@@ -211,3 +211,43 @@ jobs:
           done
           echo "::error::Could not push the release version update to main."
           exit 1
+
+  deploy:
+    name: Deploy demo to Surge
+    needs: publish
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v6
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build the ThreadCraft package
+        run: npm run build
+
+      - name: Link the just-built package into the example
+        run: |
+          set -euo pipefail
+          mv node_modules/@simplishelf/threadcraft node_modules/@simplishelf/threadcraft-registry-copy
+          ln -s "$GITHUB_WORKSPACE" node_modules/@simplishelf/threadcraft
+
+      - name: Build the Vite example
+        run: npm run build --workspace threadcraft-vite-example
+
+      - name: Deploy to threadcraft.surge.sh
+        env:
+          SURGE_TOKEN: ${{ secrets.SURGE_TOKEN }}
+        run: |
+          set -euo pipefail
+          test -n "$SURGE_TOKEN" || { echo "Configure SURGE_TOKEN before deploying."; exit 1; }
+          npm install --global --ignore-scripts --no-audit --no-fund surge@0.24.6
+          surge examples/vite/dist threadcraft.surge.sh --token "$SURGE_TOKEN"

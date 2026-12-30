@@ -224,7 +224,7 @@ export const CommentThread = ({
     reactionsAriaLabel: labels?.comment?.reactionsAriaLabel ?? "Reactions",
     reactAriaTemplate: labels?.comment?.reactAriaTemplate ?? "React with {emoji}",
     reactCountAriaTemplate:
-      labels?.comment?.reactCountAriaTemplate ?? "{emoji} {count} reactions",
+      labels?.comment?.reactCountAriaTemplate ?? "React with {emoji}, {count} reactions",
     reply: labels?.comment?.reply ?? "Reply",
     ratingMaximum: labels?.comment?.ratingMaximum ?? 5,
     ratingValueTemplate:

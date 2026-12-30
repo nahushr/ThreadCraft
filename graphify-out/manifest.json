@@ -1,0 +1,702 @@
+{
+  "/Users/nahushraichura/Documents/Github-Repositories/ThreadCraft/package.json": {
+    "mtime": 1798601057.3366413,
+    "ast_hash": "b66cc357fea5e1cc3673e097b2c2d058",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/ThreadCraft/tsconfig.build.json": {
+    "mtime": 1790927490.053457,
+    "ast_hash": "d44ccde34b9fa162b2f046985d86d5c7",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/ThreadCraft/tsconfig.json": {
+    "mtime": 1790927490.0532858,
+    "ast_hash": "090b4a81277459fb28a37d79676429ac",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/ThreadCraft/eslint.config.js": {
+    "mtime": 1790971168.8151424,
+    "ast_hash": "c092d3e93013e413f1719a1ba55377c8",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/ThreadCraft/vite.config.ts": {
+    "mtime": 1798600925.5041568,
+    "ast_hash": "2ceb1f23cf631cf10ca4a47916abf093",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/ThreadCraft/examples/vite/package.json": {
+    "mtime": 1790975306.398941,
+    "ast_hash": "28e22404c0c75a084a48519fb7034181",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/ThreadCraft/examples/vite/vite.config.ts": {
+    "mtime": 1798594519.0771186,
+    "ast_hash": "23131626c645cea8c7baf5e28e03c7d7",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/ThreadCraft/examples/vite/src/App.tsx": {
+    "mtime": 1798600264.716629,
+    "ast_hash": "f248a233a8db112cbfb6c83844e2c585",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/ThreadCraft/examples/vite/src/main.tsx": {
+    "mtime": 1798584787.743179,
+    "ast_hash": "00dfe2a7a10f7eb388d5e3781a27739d",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/ThreadCraft/examples/vite/src/mockApi.ts": {
+    "mtime": 1791263181.9084988,
+    "ast_hash": "9d4cfb5a520a7cf3d3deff28a9d528d9",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/ThreadCraft/examples/vite/src/aiProviderApi.ts": {
+    "mtime": 1798595114.0722158,
+    "ast_hash": "6889b2fd6efaf3923be465e53ad0d1df",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/ThreadCraft/examples/vite/src/test-data/reviews.json": {
+    "mtime": 1790974723.7550776,
+    "ast_hash": "d1e2a7e078754c83a5f4d4b70bc48c6a",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/ThreadCraft/examples/vite/src/test-data/ai-chat-older.json": {
+    "mtime": 1791263018.4402988,
+    "ast_hash": "c9236a4c194ec00d4e9f86e29369b8d0",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/ThreadCraft/examples/vite/src/test-data/github-issue.json": {
+    "mtime": 1790974718.1510441,
+    "ast_hash": "82e46f6da2e2ed5f67f5cc8adecb11a6",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/ThreadCraft/examples/vite/src/test-data/ai-chat-reply.json": {
+    "mtime": 1791263027.1128268,
+    "ast_hash": "ea3a1296b9741dd8d24ccbf1a3812499",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/ThreadCraft/examples/vite/src/test-data/ai-chat.json": {
+    "mtime": 1791263380.3962321,
+    "ast_hash": "9b8b2053073738131f844a24708521cf",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/ThreadCraft/examples/vite/src/components/ShowcaseShell.tsx": {
+    "mtime": 1798600566.3458629,
+    "ast_hash": "09db895823dd632c481e8315466f2d9e",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/ThreadCraft/examples/vite/src/components/AiChatDemo.tsx": {
+    "mtime": 1798595114.0939176,
+    "ast_hash": "e57daadcfa38d27519269fb39a220d13",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/ThreadCraft/examples/vite/src/components/WhatsAppChatDemo.tsx": {
+    "mtime": 1798595382.556521,
+    "ast_hash": "c06a36293715673a549f04d8d87b2430",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/ThreadCraft/examples/vite/src/components/IntroOverviewDemo.tsx": {
+    "mtime": 1798600566.3662844,
+    "ast_hash": "fa9f096862261e4bc7959b05b9b8d74c",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/ThreadCraft/examples/vite/src/components/GroupChatDemo.tsx": {
+    "mtime": 1798600453.1456916,
+    "ast_hash": "268388d47cf825ca1f4de4cafd95b16c",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/ThreadCraft/examples/vite/src/components/SupportIssueThreadDemo.tsx": {
+    "mtime": 1798594732.328033,
+    "ast_hash": "21e0ff69ecf3d0efc1cf91f3fed7d1c6",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/ThreadCraft/examples/vite/src/components/ReviewsFullDemo.tsx": {
+    "mtime": 1798594732.3151665,
+    "ast_hash": "f6ec9e4486df3530e2ab6866ad6f85fc",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/ThreadCraft/examples/vite/src/components/CustomChatDemo.tsx": {
+    "mtime": 1798595425.4559946,
+    "ast_hash": "dd759d8ba19b0a8f847e8e5e35a0f096",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/ThreadCraft/src/threadUtils.ts": {
+    "mtime": 1791317210.2611196,
+    "ast_hash": "dbffdb4b31fe049970d3dcd82bad7a32",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/ThreadCraft/src/ThreadedDiscussion.test.tsx": {
+    "mtime": 1797570388.136598,
+    "ast_hash": "d685a1cc9c431f3594de597fb7e4ddfe",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/ThreadCraft/src/ThreadedDiscussion.tsx": {
+    "mtime": 1798594732.3015668,
+    "ast_hash": "e2ce54563d67c5e8e12d4de281d44655",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/ThreadCraft/src/threadUtils.test.ts": {
+    "mtime": 1791262733.9639256,
+    "ast_hash": "b1aeb4bb226d282505e2b3e915e8d061",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/ThreadCraft/src/types.ts": {
+    "mtime": 1798583890.551608,
+    "ast_hash": "e5b33e51de16ff215f27507bd97f8296",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/ThreadCraft/src/index.ts": {
+    "mtime": 1798600264.6867402,
+    "ast_hash": "786150355a633020f84072ee0d3fd9e2",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/ThreadCraft/src/assets.d.ts": {
+    "mtime": 1790928768.2514224,
+    "ast_hash": "6822710b85072e6d72131b86ef35674c",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/ThreadCraft/src/native/index.tsx": {
+    "mtime": 1797570388.1361475,
+    "ast_hash": "b8efbc13804f12277c17a80402fc043b",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/ThreadCraft/src/native/styles.ts": {
+    "mtime": 1791262895.1058798,
+    "ast_hash": "afc00922ca59f4209de2b8c8cdc215fe",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/ThreadCraft/src/native/NativeEmojiPicker.tsx": {
+    "mtime": 1791261564.9285877,
+    "ast_hash": "92686a690aaff49d2e09ccd701e7d792",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/ThreadCraft/src/native/NativeDiscussion.tsx": {
+    "mtime": 1791316889.969105,
+    "ast_hash": "0a6cd8ed9d1ec95ce0b2042ebbcd0029",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/ThreadCraft/src/native/NativeCommentCard.tsx": {
+    "mtime": 1791317417.20151,
+    "ast_hash": "7fd61c59f990aec9ef9534d9871dbce3",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/ThreadCraft/src/native/react-native-shim.d.ts": {
+    "mtime": 1791261531.183569,
+    "ast_hash": "e0bba9b34999ddbe1ecc193a34583de6",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/ThreadCraft/src/native/NativeComposer.tsx": {
+    "mtime": 1791317991.7894819,
+    "ast_hash": "775d0add7b06d9d634c29b64d1c1bd6b",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/ThreadCraft/src/utils/isValidEmail.ts": {
+    "mtime": 1791317991.7878184,
+    "ast_hash": "4de6ecfcbf48b18ffa8d75baf2361afc",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/ThreadCraft/src/utils/formatDate.ts": {
+    "mtime": 1790928505.4319026,
+    "ast_hash": "281fdd917d2f7c78f150deb4f3273bb8",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/ThreadCraft/src/utils/reactions.ts": {
+    "mtime": 1791262730.2940907,
+    "ast_hash": "6d84bb4662a439ca96961d63d9c23a6b",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/ThreadCraft/src/components/CommentThread.tsx": {
+    "mtime": 1798600947.0564923,
+    "ast_hash": "f85c8498f46b4c9cc19850e90d6648c5",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/ThreadCraft/src/components/GroupChat.tsx": {
+    "mtime": 1798600515.172218,
+    "ast_hash": "187dec17a0db036586c6ea702eded740",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/ThreadCraft/src/components/DiscussionHeader.tsx": {
+    "mtime": 1798583866.087737,
+    "ast_hash": "e8cb0ab195618eb0451497364b399066",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/ThreadCraft/src/components/EmojiPicker.tsx": {
+    "mtime": 1793996793.4378083,
+    "ast_hash": "53a8111347f1343cf294021fe8e42797",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/ThreadCraft/src/components/AIBotChat.tsx": {
+    "mtime": 1798595015.4004285,
+    "ast_hash": "97fdcc9be323cc514e4e74bf7e6bc2ee",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/ThreadCraft/src/components/ChatProviderControls.tsx": {
+    "mtime": 1793996791.094381,
+    "ast_hash": "fbfc4c7f58eb5821f56704155c952d67",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/ThreadCraft/src/components/CommentComposer.tsx": {
+    "mtime": 1793996791.449929,
+    "ast_hash": "778e49c0bf98dd9f7c665cb8427fcf48",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/ThreadCraft/src/components/ReplyRolePicker.tsx": {
+    "mtime": 1793996794.9088936,
+    "ast_hash": "f2ddf8883d8dd54abcb707099d6544bc",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/ThreadCraft/src/components/WhatsAppChat.tsx": {
+    "mtime": 1798600486.5400443,
+    "ast_hash": "7dd4513ef0fd16d2bc24412c7ac855fe",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/ThreadCraft/src/components/ChatTypingIndicator.tsx": {
+    "mtime": 1798583866.0705757,
+    "ast_hash": "3256566fc9f185e4b9c3333b2e5f1412",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/ThreadCraft/src/components/AttachmentPicker.tsx": {
+    "mtime": 1793996790.9868681,
+    "ast_hash": "056aa83f1efea5039bbd5ac48b392034",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/ThreadCraft/src/components/CommentAttachments.tsx": {
+    "mtime": 1798594519.090129,
+    "ast_hash": "5705ee593c4a695e5ab49944b0313989",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/ThreadCraft/src/components/RatingPicker.tsx": {
+    "mtime": 1793996794.673872,
+    "ast_hash": "2bab4363d9ea33d445b9858a26419ba9",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/ThreadCraft/src/data/emojis.json": {
+    "mtime": 1790929379.992254,
+    "ast_hash": "31cfa9a77d7f2c59d81cf8f3f5d4f697",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/ThreadCraft/README.md": {
+    "mtime": 1798595323.49417,
+    "ast_hash": "27ab7f0c036d2ae092118e4a197e39fd",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/ThreadCraft/.agents/workflows/list-phase-assumptions.md": {
+    "mtime": 1798601143.442455,
+    "ast_hash": "28655e47023539bb985e7e75e30315fb",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/ThreadCraft/.agents/workflows/debug.md": {
+    "mtime": 1798601143.4430096,
+    "ast_hash": "3e740df487a541a21452881e52a85673",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/ThreadCraft/.agents/workflows/pause.md": {
+    "mtime": 1798601143.4434252,
+    "ast_hash": "50ccec87359fc873d69fe38fb6de5df8",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/ThreadCraft/.agents/workflows/remove-phase.md": {
+    "mtime": 1798601143.4437578,
+    "ast_hash": "5c39df598f34b5100a9ab0ba9ecff331",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/ThreadCraft/.agents/workflows/complete-milestone.md": {
+    "mtime": 1798601143.444051,
+    "ast_hash": "724fbad0c2ea77f4f169ff7839847faa",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/ThreadCraft/.agents/workflows/research-phase.md": {
+    "mtime": 1798601143.444436,
+    "ast_hash": "fe7e9b443cc19d975c041a4e993d6fff",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/ThreadCraft/.agents/workflows/map.md": {
+    "mtime": 1798601143.4448328,
+    "ast_hash": "28bbb620893a4f39de71d3a90c0fd288",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/ThreadCraft/.agents/workflows/check-todos.md": {
+    "mtime": 1798601143.4451036,
+    "ast_hash": "d25dad0c882bea574644a7ba37e80c4e",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/ThreadCraft/.agents/workflows/add-todo.md": {
+    "mtime": 1798601143.4455326,
+    "ast_hash": "efd44615e2f9f4fe36a6ea0cabcb2870",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/ThreadCraft/.agents/workflows/plan-milestone-gaps.md": {
+    "mtime": 1798601143.445788,
+    "ast_hash": "3af65914be7b6641d7039f6d44b30577",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/ThreadCraft/.agents/workflows/web-search.md": {
+    "mtime": 1798601143.4461052,
+    "ast_hash": "ac4b55e46aa605d1a84d9dd0b76b693b",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/ThreadCraft/.agents/workflows/progress.md": {
+    "mtime": 1798601143.446425,
+    "ast_hash": "11ee1bdf072ae2e4e0aa7c7aa1bd814d",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/ThreadCraft/.agents/workflows/verify.md": {
+    "mtime": 1798601143.4466832,
+    "ast_hash": "c233040c974251afd5cf353d8536ccce",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/ThreadCraft/.agents/workflows/install.md": {
+    "mtime": 1798601143.4469543,
+    "ast_hash": "9eebdc325892a8f1439b70890e7ac803",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/ThreadCraft/.agents/workflows/audit-milestone.md": {
+    "mtime": 1798601143.4471724,
+    "ast_hash": "9bcd3bebda98afa2abc04c21fc49b0d3",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/ThreadCraft/.agents/workflows/sprint.md": {
+    "mtime": 1798601143.4473925,
+    "ast_hash": "85fbff03be44b9baaa4527f08919a2ad",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/ThreadCraft/.agents/workflows/help.md": {
+    "mtime": 1798601143.4476266,
+    "ast_hash": "25ebda20e3fe615be16f7a044c54b1bb",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/ThreadCraft/.agents/workflows/add-phase.md": {
+    "mtime": 1798601143.4478662,
+    "ast_hash": "6f7d95989247806fbee045ad40be8302",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/ThreadCraft/.agents/workflows/resume.md": {
+    "mtime": 1798601143.4481182,
+    "ast_hash": "305fb3787f933c3163aaeca5b90bc555",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/ThreadCraft/.agents/workflows/whats-new.md": {
+    "mtime": 1798601143.4484315,
+    "ast_hash": "5dcd1f7e9563a30a3ff351d1692a5d4f",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/ThreadCraft/.agents/workflows/insert-phase.md": {
+    "mtime": 1798601143.448692,
+    "ast_hash": "a267a4cee194fa1c4fe60d1763cff477",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/ThreadCraft/.agents/workflows/new-milestone.md": {
+    "mtime": 1798601143.4489763,
+    "ast_hash": "d2cf0f34b0d5c9fb6dd0e4aa57707175",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/ThreadCraft/.agents/workflows/new-project.md": {
+    "mtime": 1798601143.4493735,
+    "ast_hash": "92455e35747c2e87c634999586935e65",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/ThreadCraft/.agents/workflows/update.md": {
+    "mtime": 1798601143.4497688,
+    "ast_hash": "7d27c6e6e04e95b935de13da20e925a9",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/ThreadCraft/.agents/workflows/plan.md": {
+    "mtime": 1798601143.4501355,
+    "ast_hash": "7d7867874d07aa09791fedb2941f0a53",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/ThreadCraft/.agents/workflows/discuss-phase.md": {
+    "mtime": 1798601143.450472,
+    "ast_hash": "a80d51c906a22891b3ca54b2c3c557e8",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/ThreadCraft/.agents/workflows/execute.md": {
+    "mtime": 1798601143.450891,
+    "ast_hash": "e85531e77e42749df8d5a1609f8ef878",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/ThreadCraft/.agents/agents/gsd-researcher.md": {
+    "mtime": 1798601143.4514902,
+    "ast_hash": "c70afe19f7323f31960573c2b12d210e",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/ThreadCraft/.agents/agents/gsd-debugger.md": {
+    "mtime": 1798601143.4519749,
+    "ast_hash": "2194d66a9c4a37ba6ed0b144714b2e90",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/ThreadCraft/.agents/agents/gsd-executor.md": {
+    "mtime": 1798601143.4526486,
+    "ast_hash": "567824faf486d1b19242ede6148975b8",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/ThreadCraft/.agents/agents/gsd-verifier.md": {
+    "mtime": 1798601143.4528675,
+    "ast_hash": "110ad317f6156453ee9053679deda559",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/ThreadCraft/.agents/agents/gsd-planner.md": {
+    "mtime": 1798601143.4530637,
+    "ast_hash": "631907f3e80764c163c65f3e7c229784",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/ThreadCraft/.agents/gsd/PROJECT_RULES.md": {
+    "mtime": 1798601143.4536793,
+    "ast_hash": "7c932558eb9fff4e7719b3ef68b49e66",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/ThreadCraft/.agents/gsd/GSD-STYLE.md": {
+    "mtime": 1798601143.4540238,
+    "ast_hash": "3608ee19b6347db212cbe44a9ac03ff7",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/ThreadCraft/.agents/gsd/JOURNAL.md": {
+    "mtime": 1798601143.455589,
+    "ast_hash": "48d4c25f97d8c7ffb5e28b54a8279d08",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/ThreadCraft/.agents/gsd/model_capabilities.yaml": {
+    "mtime": 1798601143.464165,
+    "ast_hash": "609e467924b12f922f455310704da213",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/ThreadCraft/.agents/gsd/adapters/GPT_OSS.md": {
+    "mtime": 1798601143.4545085,
+    "ast_hash": "235c7cefe5c64f71eaa0943ec8cacd15",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/ThreadCraft/.agents/gsd/adapters/GEMINI.md": {
+    "mtime": 1798601143.4548204,
+    "ast_hash": "f2d9a7032742d78dd28720a09dd6b0f1",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/ThreadCraft/.agents/gsd/adapters/CLAUDE.md": {
+    "mtime": 1798601143.4553375,
+    "ast_hash": "b5d411ec63ed1aa6f3ae724d2ca429cc",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/ThreadCraft/.agents/gsd/examples/quick-reference.md": {
+    "mtime": 1798601143.4559758,
+    "ast_hash": "1c2ebebebf63a6b4d1410450f2db8c5f",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/ThreadCraft/.agents/gsd/examples/multi-wave-workflow.md": {
+    "mtime": 1798601143.456291,
+    "ast_hash": "80bf0db979c7dd78e710e28b9f93f041",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/ThreadCraft/.agents/gsd/examples/workflow-example.md": {
+    "mtime": 1798601143.4566483,
+    "ast_hash": "ce54c21fa397a0bda9c7cab47e93a122",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/ThreadCraft/.agents/gsd/examples/cross-platform.md": {
+    "mtime": 1798601143.456976,
+    "ast_hash": "f8d7f010d8c19b4f0b7510eb8dd2019b",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/ThreadCraft/.agents/gsd/templates/stack.md": {
+    "mtime": 1798601143.4575512,
+    "ast_hash": "2419b37b65c697c55aacb9aee7d45207",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/ThreadCraft/.agents/gsd/templates/DEBUG.md": {
+    "mtime": 1798601143.4579175,
+    "ast_hash": "8f9aa5bec7d1d9999c250aab6f0df96a",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/ThreadCraft/.agents/gsd/templates/requirements.md": {
+    "mtime": 1798601143.4581835,
+    "ast_hash": "4682ca9a702ab129827ff26cab86f195",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/ThreadCraft/.agents/gsd/templates/user-setup.md": {
+    "mtime": 1798601143.4585073,
+    "ast_hash": "c946b3685430c604f469597486fb71cd",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/ThreadCraft/.agents/gsd/templates/UAT.md": {
+    "mtime": 1798601143.4588087,
+    "ast_hash": "8a3083b883820475fe7b56809cd5c9fc",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/ThreadCraft/.agents/gsd/templates/architecture.md": {
+    "mtime": 1798601143.4594812,
+    "ast_hash": "8ef08d3c81e785a5dad2b890f3d0b8e9",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/ThreadCraft/.agents/gsd/templates/phase-summary.md": {
+    "mtime": 1798601143.4597504,
+    "ast_hash": "c082f880abd5ecb26c0b142f5b8d03b7",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/ThreadCraft/.agents/gsd/templates/context.md": {
+    "mtime": 1798601143.4599626,
+    "ast_hash": "9004506523ffdbb0219478042236c42c",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/ThreadCraft/.agents/gsd/templates/SUMMARY.md": {
+    "mtime": 1798601143.4604623,
+    "ast_hash": "a4593c15c604786534128bcb3d581a56",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/ThreadCraft/.agents/gsd/templates/project.md": {
+    "mtime": 1798601143.4608293,
+    "ast_hash": "b94bed7ad4a789c09bad8547e3f0fa2a",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/ThreadCraft/.agents/gsd/templates/state.md": {
+    "mtime": 1798601143.461054,
+    "ast_hash": "f87fc5c328e67559161750df319ae599",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/ThreadCraft/.agents/gsd/templates/sprint.md": {
+    "mtime": 1798601143.4613013,
+    "ast_hash": "08e2b22a2fe9101e211c8fee820086a1",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/ThreadCraft/.agents/gsd/templates/todo.md": {
+    "mtime": 1798601143.4615357,
+    "ast_hash": "a76fded617ff6204455490f25d61f325",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/ThreadCraft/.agents/gsd/templates/milestone.md": {
+    "mtime": 1798601143.4617555,
+    "ast_hash": "a5f452684b4a3f84bc1b800ebdb7623c",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/ThreadCraft/.agents/gsd/templates/journal.md": {
+    "mtime": 1798601143.4619927,
+    "ast_hash": "52f280d600e6bcc0d09aa14b34e9e254",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/ThreadCraft/.agents/gsd/templates/VERIFICATION.md": {
+    "mtime": 1798601143.462255,
+    "ast_hash": "12629add24d2cb409f88afd8ea89d768",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/ThreadCraft/.agents/gsd/templates/discovery.md": {
+    "mtime": 1798601143.4625123,
+    "ast_hash": "7e95862b7daf8e4ef56b1b72d47fc0ef",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/ThreadCraft/.agents/gsd/templates/RESEARCH.md": {
+    "mtime": 1798601143.4627604,
+    "ast_hash": "70d34c37ad0e00cf80cb65b3bbb51bd1",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/ThreadCraft/.agents/gsd/templates/roadmap.md": {
+    "mtime": 1798601143.463014,
+    "ast_hash": "b6de4520798e249482df2b8defc9f3f2",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/ThreadCraft/.agents/gsd/templates/PLAN.md": {
+    "mtime": 1798601143.4632616,
+    "ast_hash": "1c72952846d236193bc496b4e778dba9",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/ThreadCraft/.agents/gsd/templates/state_snapshot.md": {
+    "mtime": 1798601143.463488,
+    "ast_hash": "992e35c48ec9e4e2271639cd77fa897e",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/ThreadCraft/.agents/gsd/templates/spec.md": {
+    "mtime": 1798601143.4637153,
+    "ast_hash": "5a0b7bbb209543621757c765aefdb2f8",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/ThreadCraft/.agents/gsd/templates/decisions.md": {
+    "mtime": 1798601143.4639337,
+    "ast_hash": "b51b48189ced91372eddb296632e146f",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/ThreadCraft/.agents/skills/codebase-mapper/SKILL.md": {
+    "mtime": 1798601143.4649858,
+    "ast_hash": "4c0e98292ac75816d2c3ce6f09f24d53",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/ThreadCraft/.agents/skills/context-health-monitor/SKILL.md": {
+    "mtime": 1798601143.4653606,
+    "ast_hash": "aff74a6a01d261a50f1001fadd06c0aa",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/ThreadCraft/.agents/skills/subagent-delegation/SKILL.md": {
+    "mtime": 1798601143.4661412,
+    "ast_hash": "aca12930687b5ace1105020bcbcdcd18",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/ThreadCraft/.agents/skills/planner/SKILL.md": {
+    "mtime": 1798601143.466758,
+    "ast_hash": "dee62ec44a8b15f328d824d5e78dc109",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/ThreadCraft/.agents/skills/context-fetch/SKILL.md": {
+    "mtime": 1798601143.4673202,
+    "ast_hash": "98f14f35a887bdf1896a42745a59a714",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/ThreadCraft/.agents/skills/context-compressor/SKILL.md": {
+    "mtime": 1798601143.467923,
+    "ast_hash": "5f8f13ccfb546c8d3794bb8683ced382",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/ThreadCraft/.agents/skills/debugger/SKILL.md": {
+    "mtime": 1798601143.4684725,
+    "ast_hash": "9c814e2a6e7ee044d16ff6a4b6882188",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/ThreadCraft/.agents/skills/empirical-validation/SKILL.md": {
+    "mtime": 1798601143.46904,
+    "ast_hash": "02f5538293276e616f8d8f436e13879c",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/ThreadCraft/.agents/skills/verifier/SKILL.md": {
+    "mtime": 1798601143.469586,
+    "ast_hash": "62fffe2e7139fde614a4df4ec4b3eaf0",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/ThreadCraft/.agents/skills/plan-checker/SKILL.md": {
+    "mtime": 1798601143.47002,
+    "ast_hash": "7463bae0e84b2c10332a9ec690e2cb12",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/ThreadCraft/.agents/skills/executor/SKILL.md": {
+    "mtime": 1798601143.470657,
+    "ast_hash": "803bc111782f5b2c4fcd65d5e40b3dd8",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/ThreadCraft/.agents/skills/token-budget/SKILL.md": {
+    "mtime": 1798601143.4711514,
+    "ast_hash": "2edf8c8d88f5665edc7c12a37a822b32",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/ThreadCraft/.agents/skills/caveman/README.md": {
+    "mtime": 1798601143.47159,
+    "ast_hash": "72a5c06aa99126d55573e87721c37ab4",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/ThreadCraft/.agents/skills/caveman/SKILL.md": {
+    "mtime": 1798601143.4718316,
+    "ast_hash": "5c43ca000385e41e9d9dd02c8574dfa0",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/ThreadCraft/examples/vite/index.html": {
+    "mtime": 1790927807.1090953,
+    "ast_hash": "88c10cd04046d615709817f827c67e69",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/ThreadCraft/.github/workflows/deploy.yml": {
+    "mtime": 1798601139.108275,
+    "ast_hash": "1a8deec1f5a94460d21f01a5433248d3",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/ThreadCraft/examples/vite/public/threadcraft-logo.png": {
+    "mtime": 1798583840.8470685,
+    "ast_hash": "5135fb4f9e1a474d62a2e7f4747433fe",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/ThreadCraft/assets/threadcraft-logo.png": {
+    "mtime": 1790972510.7661989,
+    "ast_hash": "5135fb4f9e1a474d62a2e7f4747433fe",
+    "semantic_hash": ""
+  }
+}
