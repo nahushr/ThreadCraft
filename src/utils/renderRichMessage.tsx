@@ -40,7 +40,7 @@ interface TextRenderState {
 const hashText = (value: string): string => {
   let hash = 2166136261;
   for (const character of value) {
-    hash ^= character.charCodeAt(0);
+    hash ^= character.codePointAt(0) ?? 0;
     hash = Math.imul(hash, 16777619);
   }
   return (hash >>> 0).toString(36);
@@ -283,8 +283,10 @@ const parseUnorderedItem = (line: string): string | null => {
 const parseOrderedItem = (line: string): string | null => {
   const value = line.trimStart();
   let digitsEnd = 0;
-  while (digitsEnd < value.length && value.charCodeAt(digitsEnd) >= 48 && value.charCodeAt(digitsEnd) <= 57) {
-    digitsEnd += 1;
+  while (digitsEnd < value.length) {
+    const codePoint = value.codePointAt(digitsEnd) ?? 0;
+    if (codePoint < 48 || codePoint > 57) break;
+    digitsEnd += codePoint > 0xffff ? 2 : 1;
   }
   if (digitsEnd === 0 || value[digitsEnd] !== "." || value[digitsEnd + 1]?.trim() !== "") return null;
   return value.slice(digitsEnd + 2).trimStart();
