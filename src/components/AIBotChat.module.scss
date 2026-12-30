@@ -74,7 +74,7 @@
 
   &:hover {
     border-color: #087d70;
-    color: #087d70;
+    color: #075e55;
     background: #eef8f3;
   }
 }
@@ -179,7 +179,7 @@
 
   &:hover {
     background: #dcefe6;
-    color: #087d70;
+    color: #075e55;
   }
 }
 
@@ -377,13 +377,20 @@
 }
 
 .usageOverlay {
+  box-sizing: border-box;
   position: fixed;
   inset: 0;
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  max-height: none;
+  margin: 0;
+  padding: 16px;
+  border: 0;
   z-index: 10000;
   background: rgba(15, 36, 29, 0.35);
   display: grid;
   place-items: center;
-  padding: 16px;
 }
 
 .usageModal {

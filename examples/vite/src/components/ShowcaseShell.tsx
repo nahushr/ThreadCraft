@@ -30,6 +30,15 @@ export interface ShowcaseShellProps {
   version?: string;
 }
 
+function ItemPreview({ item }: Readonly<{ item: ShowcaseItem }>) {
+  if (!item.allowDeviceToggle) return item.render();
+  return (
+    <div style={{ height: 700, minHeight: 520, display: "flex", flexDirection: "column" }}>
+      {item.render()}
+    </div>
+  );
+}
+
 export function ShowcaseShell({ sections, version = "v0.2.9" }: Readonly<ShowcaseShellProps>) {
   const [activeId, setActiveId] = useState(sections[0]?.id ?? "");
 
@@ -178,15 +187,7 @@ export function ShowcaseShell({ sections, version = "v0.2.9" }: Readonly<Showcas
                   code={item.code ?? ""}
                   showModeTabs={!isIntro && Boolean(item.code)}
                   showDeviceTabs={!isIntro && Boolean(item.allowDeviceToggle)}
-                  preview={() =>
-                    item.allowDeviceToggle ? (
-                      <div style={{ height: 700, minHeight: 520, display: "flex", flexDirection: "column" }}>
-                        {item.render()}
-                      </div>
-                    ) : (
-                      item.render()
-                    )
-                  }
+                  preview={() => <ItemPreview item={item} />}
                 />
               ))}
             </div>

@@ -48,7 +48,7 @@ export function GroupChat({
   initialMessages,
   className,
   style,
-}: GroupChatProps): JSX.Element {
+}: Readonly<GroupChatProps>): JSX.Element {
   const [messages, setMessages] = useState<GroupChatMessage[]>(() => [...initialMessages]);
   const [visibleCount, setVisibleCount] = useState(40);
   const [draft, setDraft] = useState("");
@@ -75,7 +75,7 @@ export function GroupChat({
 
   const updateDraftAndMention = (nextValue: string) => {
     setDraft(nextValue);
-    const match = nextValue.match(/(?:^|\s)@([a-zA-Z0-9 _-]*)$/);
+    const match = /(?:^|\s)@([a-zA-Z0-9 _-]*)$/.exec(nextValue);
     if (match) {
       setMentionQuery(match[1]);
       setMentionIdx(0);
@@ -95,19 +95,23 @@ export function GroupChat({
   const renderMessageText = (text: string) => {
     if (!members.length) return text;
     const escapedNames = members
-      .map((m) => m.name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"))
+      .map((m) => m.name.replace(/[.*+?^${}()|[\]\\]/g, String.raw`\$&`))
       .sort((a, b) => b.length - a.length);
     const pattern = new RegExp(`(@(?:${escapedNames.join("|")}))`, "g");
     const parts = text.split(pattern);
-    return parts.map((part, idx) =>
-      part.startsWith("@") && members.some((m) => `@${m.name}` === part) ? (
-        <span key={idx} className={styles.mentionPill}>
+    const partOccurrences = new Map<string, number>();
+    return parts.map((part) => {
+      const occurrence = partOccurrences.get(part) ?? 0;
+      partOccurrences.set(part, occurrence + 1);
+      const key = `${part}-${occurrence}`;
+      return part.startsWith("@") && members.some((m) => `@${m.name}` === part) ? (
+        <span key={key} className={styles.mentionPill}>
           {part}
         </span>
       ) : (
-        <span key={idx}>{part}</span>
-      ),
-    );
+        <span key={key}>{part}</span>
+      );
+    });
   };
 
   useEffect(() => {
@@ -123,7 +127,7 @@ export function GroupChat({
           ? {
               ...m,
               reactions: {
-                ...(m.reactions ?? {}),
+                ...m.reactions,
                 [emoji]: (m.reactions?.[emoji] ?? 0) + 1,
               },
             }

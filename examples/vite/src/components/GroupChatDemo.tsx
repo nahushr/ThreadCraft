@@ -47,12 +47,12 @@ const initialMessages: readonly GroupChatMessage[] = Array.from({ length: 300 },
   const prevSender = i > 0 ? members[(i - 1) % members.length] : undefined;
   const text = TOPICS[i % TOPICS.length];
   const includeReply = i > 0 && i % 5 === 0 && prevSender;
-  const reactions =
-    i % 4 === 0
-      ? { "👍": (i % 5) + 1, "🎉": (i % 3) + 1 }
-      : i % 3 === 0
-        ? { "❤️": (i % 4) + 1 }
-        : undefined;
+  let reactions: GroupChatMessage["reactions"];
+  if (i % 4 === 0) {
+    reactions = { "👍": (i % 5) + 1, "🎉": (i % 3) + 1 };
+  } else if (i % 3 === 0) {
+    reactions = { "❤️": (i % 4) + 1 };
+  }
 
   return {
     id: `gm-seed-${i + 1}`,

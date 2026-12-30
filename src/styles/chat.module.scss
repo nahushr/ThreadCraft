@@ -1430,7 +1430,7 @@
   outline-offset: 2px;
 }
 
-.reaction {
+.reviewCard .reaction {
   align-items: center;
   justify-content: center;
   gap: 3px;
@@ -1454,7 +1454,7 @@
   margin-left: auto;
 }
 
-.reactions { align-items: center; }
+.reviewCard .reactions { align-items: center; }
 .customReactionPicker { display: inline-flex; }
 .customReactionPicker dialog {
   position: fixed !important;
@@ -1526,7 +1526,7 @@
   overflow: hidden;
   border: 1px solid var(--tc-line, #dce7df);
   border-radius: 16px;
-  background: var(--tc-chat-background, #f8fafc);
+  background: var(--tc-chat-background, #f6f9f7);
 
   > .chatFullWidthWrap > * {
   width: 100% !important;
@@ -1542,20 +1542,15 @@
     border-radius: 0;
     box-shadow: none;
     background: var(--tc-surface, #fff);
+    padding: 18px 22px;
+    gap: 12px;
   }
 
   form {
     box-shadow: none;
     backdrop-filter: none;
-  }
-}
-
-.chatCard {
-  background: #f6f9f7;
-
-  .header {
-    padding: 18px 22px;
-    gap: 12px;
+    padding: 12px 20px;
+    background: #fff;
   }
 
   .header .title { font-size: 20px; margin-top: 3px; }
@@ -1590,11 +1585,6 @@
   .chatTimestamp { margin-top: 5px; }
   .heading { margin-bottom: 5px; }
 
-  form {
-    padding: 12px 20px;
-    background: #fff;
-  }
-
   form textarea {
     min-height: 44px;
     height: 48px;
@@ -1622,7 +1612,7 @@
   border-left: 3px solid #198775;
   border-radius: 5px;
   background: rgb(15 118 110 / 8%);
-  color: #42645a;
+  color: #163b2e;
   font-size: 12px;
 
   strong { color: #126958; }
@@ -1631,15 +1621,14 @@
 
 .bubbleChatUser .chatQuote {
   border-left-color: #b1e8d4;
-  background: rgb(255 255 255 / 14%);
-  color: #e2f5ec;
+  background: rgb(0 0 0 / 22%);
+  color: #ffffff;
   strong { color: #fff; }
 }
 
-.chatCard {
-  .actions { margin-top: 6px; gap: 5px; }
-  .reactions { align-items: center; gap: 4px; }
-  .replyButton {
+.chatCard .actions { margin-top: 6px; gap: 5px; }
+.chatCard .reactions { align-items: center; gap: 4px; }
+.chatCard .replyButton {
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -1655,7 +1644,7 @@
     svg { width: 16px; height: 16px; color: #386358; fill: currentColor; }
   }
 
-  .customReactionPicker button[aria-label="Add emoji"] {
+.chatCard .customReactionPicker button[aria-label="Add emoji"] {
     min-height: 28px;
     padding: 2px 8px;
     justify-content: center;
@@ -1664,7 +1653,7 @@
     background: #fff;
     color: #386358 !important;
   }
-  .customReactionPicker dialog {
+.chatCard .customReactionPicker dialog {
     position: fixed;
     inset: 50% auto auto 50%;
     transform: translate(-50%, -50%);
@@ -1673,14 +1662,25 @@
     overflow: auto;
   }
 
-  .moreButton {
+.chatCard .moreButton {
     display: inline-flex;
     align-items: center;
     justify-content: center;
     gap: 6px;
   }
 
-  .chatMessage .actions { display: flex; }
-  .chatMessage .reaction:not([data-has-count]) { display: none; }
-  .chatMessage:hover .reaction, .chatMessage:focus-within .reaction { display: inline-flex; }
+.chatCard .chatMessage .actions { display: flex; }
+.chatCard .chatMessage .reaction:not([data-has-count]) { display: none; }
+.chatCard .chatMessage:hover .reaction,
+.chatCard .chatMessage:focus-within .reaction { display: inline-flex; }
+
+@media (prefers-reduced-motion: reduce) {
+  .dots i,
+  .reaction,
+  .replyButton,
+  .chatStream {
+    animation: none;
+    scroll-behavior: auto;
+    transition: none;
+  }
 }

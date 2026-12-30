@@ -26,6 +26,22 @@ const getStatusClassName = (status: string | undefined): string => {
   return "";
 };
 
+const getEyebrow = (
+  variant: ThreadCraftVariant,
+  data: ThreadCraftData,
+  labels: DiscussionHeaderLabels | undefined,
+): string | undefined => {
+  if (variant === "review") return data.brandName ?? data.author;
+  if (variant === "issue" && data.id != null) {
+    return (labels?.issueHeaderEyebrowTemplate ?? "Issue #{id}").replace(
+      "{id}",
+      String(data.id),
+    );
+  }
+  if (labels?.headerEyebrow) return labels.headerEyebrow;
+  return variant === "chat" ? "Conversation" : "Issue thread";
+};
+
 const StarIcon = () => (
   <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
     <path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z" />
@@ -42,13 +58,7 @@ export const DiscussionHeader = ({
 }: DiscussionHeaderProps): JSX.Element => {
   const statusValue = data.status?.toLowerCase();
   const statusClass = getStatusClassName(statusValue);
-  const issueTemplate = labels?.issueHeaderEyebrowTemplate ?? "Issue #{id}";
-  const eyebrow =
-    variant === "review"
-      ? data.brandName ?? data.author
-      : variant === "issue" && data.id != null
-        ? issueTemplate.replace("{id}", String(data.id))
-        : labels?.headerEyebrow ?? (variant === "chat" ? "Conversation" : "Issue thread");
+  const eyebrow = getEyebrow(variant, data, labels);
 
   return (
     <header className={styles.header}>

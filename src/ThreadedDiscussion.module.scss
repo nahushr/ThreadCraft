@@ -346,5 +346,11 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .chatSettingsPanel { transition: none; }
+  .chatSettingsPanel,
+  .chatStream,
+  .moreButton,
+  .composerPanel button[type="submit"] {
+    scroll-behavior: auto;
+    transition: none;
+  }
 }

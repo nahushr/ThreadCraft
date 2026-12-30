@@ -145,6 +145,201 @@ export interface CommentThreadProps {
   onReact?: (comment: ThreadCraftComment, emoji: string) => void;
 }
 
+interface ResolvedCommentLabels {
+  reactionsAriaLabel: string;
+  reactAriaTemplate: string;
+  reactCountAriaTemplate: string;
+  reply: string;
+  ratingMaximum: number;
+  ratingValueTemplate: string;
+  ratingAriaTemplate: string;
+  attachmentListAriaLabel: string;
+  attachmentNameTemplate: string;
+}
+
+const resolveCommentLabels = (
+  labels: CommentThreadProps["labels"],
+): ResolvedCommentLabels => ({
+  reactionsAriaLabel: labels?.comment?.reactionsAriaLabel ?? "Reactions",
+  reactAriaTemplate: labels?.comment?.reactAriaTemplate ?? "React with {emoji}",
+  reactCountAriaTemplate:
+    labels?.comment?.reactCountAriaTemplate ?? "React with {emoji}, {count} reactions",
+  reply: labels?.comment?.reply ?? "Reply",
+  ratingMaximum: labels?.comment?.ratingMaximum ?? 5,
+  ratingValueTemplate: labels?.comment?.ratingValueTemplate ?? "{rating}/{maximum}",
+  ratingAriaTemplate:
+    labels?.comment?.ratingAriaTemplate ?? "Rated {rating} out of {maximum}",
+  attachmentListAriaLabel: labels?.comment?.attachmentListAriaLabel ?? "Attachments",
+  attachmentNameTemplate:
+    labels?.comment?.attachmentNameTemplate ?? "Attachment {index}",
+});
+
+const getDefaultAvatarIcon = (
+  comment: ThreadCraftComment,
+  authorTypeStyle: ThreadCraftAuthorTypeStyle | undefined,
+): ReactNode => {
+  if (comment.avatarIcon) return comment.avatarIcon;
+  if (authorTypeStyle?.avatarIcon) return authorTypeStyle.avatarIcon;
+  const authorType = comment.authorType?.toLowerCase();
+  if (authorType === "business") return <StoreIcon />;
+  if (authorType === "support") return <SupportIcon />;
+  return getInitials(comment.author);
+};
+
+function CommentRating({
+  rating,
+  labels,
+}: Readonly<{ rating: number; labels: ResolvedCommentLabels }>): JSX.Element {
+  const ratingMaximum = Math.max(0, Math.round(labels.ratingMaximum));
+  const roundedRating = Math.max(0, Math.min(ratingMaximum, Math.round(rating)));
+  const ratingValue = labels.ratingValueTemplate
+    .replace("{rating}", String(rating))
+    .replace("{maximum}", String(ratingMaximum));
+  const ratingAriaLabel = labels.ratingAriaTemplate
+    .replace("{rating}", String(rating))
+    .replace("{maximum}", String(ratingMaximum));
+  return (
+    <div className={styles.rating} aria-label={ratingAriaLabel}>
+      <span aria-hidden="true">
+        {"★".repeat(roundedRating)}
+        {"☆".repeat(ratingMaximum - roundedRating)}
+      </span>
+      <span className={styles.ratingValue}>{ratingValue}</span>
+    </div>
+  );
+}
+
+interface CommentActionsProps {
+  comment: ThreadCraftComment;
+  labels: ResolvedCommentLabels;
+  reactions: Record<string, number>;
+  selectedReactions: readonly string[];
+  quickReactions: readonly string[];
+  additionalReactions: readonly string[];
+  canReplyHere: boolean;
+  isChat: boolean;
+  allowReactions: boolean;
+  allowCustomReactions: boolean;
+  maxCustomReactions: number;
+  onReply?: (comment: ThreadCraftComment) => void;
+  onReact?: (comment: ThreadCraftComment, emoji: string) => void;
+}
+
+function CommentReactionButton({
+  comment,
+  emoji,
+  labels,
+  count,
+  selected,
+  onReact,
+}: Readonly<{
+  comment: ThreadCraftComment;
+  emoji: string;
+  labels: ResolvedCommentLabels;
+  count: number;
+  selected: boolean;
+  onReact?: (comment: ThreadCraftComment, emoji: string) => void;
+}>): JSX.Element {
+  const glyph = getReactionEmoji(emoji);
+  const label = count > 0
+    ? labels.reactCountAriaTemplate
+        .replace("{emoji}", emoji)
+        .replace("{count}", String(count))
+    : labels.reactAriaTemplate.replace("{emoji}", emoji);
+  return (
+    <button
+      aria-label={label}
+      aria-pressed={selected}
+      data-has-count={count > 0 ? "true" : undefined}
+      className={`${styles.reaction} ${selected ? styles.reactionSelected : ""}`}
+      key={glyph}
+      title={labels.reactAriaTemplate.replace("{emoji}", emoji)}
+      type="button"
+      onClick={() => onReact?.(comment, emoji)}
+    >
+      <span className={styles.emojiGlyph} aria-hidden="true">
+        {glyph}
+      </span>
+      {count > 0 && <span>{count}</span>}
+    </button>
+  );
+}
+
+function CommentActions({
+  comment,
+  labels,
+  reactions,
+  selectedReactions,
+  quickReactions,
+  additionalReactions,
+  canReplyHere,
+  isChat,
+  allowReactions,
+  allowCustomReactions,
+  maxCustomReactions,
+  onReply,
+  onReact,
+}: Readonly<CommentActionsProps>): JSX.Element | null {
+  if (!canReplyHere && !allowReactions) return null;
+  const renderReaction = (emoji: string): JSX.Element => {
+    const glyph = getReactionEmoji(emoji);
+    return (
+      <CommentReactionButton
+        key={glyph}
+        comment={comment}
+        emoji={emoji}
+        labels={labels}
+        count={reactions[glyph] || 0}
+        selected={selectedReactions.includes(glyph)}
+        onReact={onReact}
+      />
+    );
+  };
+  return (
+    <div className={styles.actions}>
+      {allowReactions && (
+        <div className={styles.reactions} aria-label={labels.reactionsAriaLabel}>
+          {quickReactions.map(renderReaction)}
+          {additionalReactions.slice(0, maxCustomReactions).map(renderReaction)}
+          {additionalReactions.length > maxCustomReactions && (
+            <details className={styles.reactionOverflow}>
+              <summary>+{additionalReactions.length - maxCustomReactions} more</summary>
+              <div className={styles.reactionOverflowList}>
+                {additionalReactions.slice(maxCustomReactions).map(renderReaction)}
+              </div>
+            </details>
+          )}
+          {allowCustomReactions && maxCustomReactions > 0 && (
+            <div
+              className={styles.customReactionPicker}
+              title={additionalReactions.length >= maxCustomReactions
+                ? `Maximum ${maxCustomReactions} additional reactions`
+                : undefined}
+            >
+              <EmojiPicker
+                disabled={additionalReactions.length >= maxCustomReactions}
+                onSelect={(emoji) => onReact?.(comment, emoji)}
+              />
+            </div>
+          )}
+        </div>
+      )}
+      {canReplyHere && (
+        <button
+          className={styles.replyButton}
+          type="button"
+          aria-label={isChat ? labels.reply : undefined}
+          title={isChat ? labels.reply : undefined}
+          onClick={() => onReply?.(comment)}
+        >
+          <ReplyIcon />
+          {labels.reply}
+        </button>
+      )}
+    </div>
+  );
+}
+
 export const CommentThread = ({
   comment,
   authorTypeStyles,
@@ -163,7 +358,7 @@ export const CommentThread = ({
   onReact,
   labels,
   reactionEmojis = REACTION_EMOJIS,
-}: CommentThreadProps): JSX.Element => {
+}: Readonly<CommentThreadProps>): JSX.Element => {
   const commentKey = String(comment.id);
   const reactions = {
     ...normalizeReactions(comment.reactions),
@@ -195,7 +390,7 @@ export const CommentThread = ({
   ];
   const avatarIndex =
     Array.from(comment.author || "?").reduce(
-      (sum, character) => sum + character.charCodeAt(0),
+      (sum, character) => sum + (character.codePointAt(0) ?? 0),
       0,
     ) % avatarPalette.length;
 
@@ -220,22 +415,7 @@ export const CommentThread = ({
   });
 
   const anonymousAuthor = labels?.anonymousAuthor ?? "Anonymous";
-  const commentLabels = {
-    reactionsAriaLabel: labels?.comment?.reactionsAriaLabel ?? "Reactions",
-    reactAriaTemplate: labels?.comment?.reactAriaTemplate ?? "React with {emoji}",
-    reactCountAriaTemplate:
-      labels?.comment?.reactCountAriaTemplate ?? "React with {emoji}, {count} reactions",
-    reply: labels?.comment?.reply ?? "Reply",
-    ratingMaximum: labels?.comment?.ratingMaximum ?? 5,
-    ratingValueTemplate:
-      labels?.comment?.ratingValueTemplate ?? "{rating}/{maximum}",
-    ratingAriaTemplate:
-      labels?.comment?.ratingAriaTemplate ?? "Rated {rating} out of {maximum}",
-    attachmentListAriaLabel:
-      labels?.comment?.attachmentListAriaLabel ?? "Attachments",
-    attachmentNameTemplate:
-      labels?.comment?.attachmentNameTemplate ?? "Attachment {index}",
-  };
+  const commentLabels = resolveCommentLabels(labels);
 
   const quickReactions = [
     ...new Map(reactionEmojis.map((emoji) => [getReactionEmoji(emoji), emoji])).values(),
@@ -248,35 +428,6 @@ export const CommentThread = ({
     allowReplies &&
     (!isReview || !reviewMode || (reviewMode === "store" && isCustomer && !comment.isMine));
 
-  const renderReaction = (emoji: string) => {
-    const glyph = getReactionEmoji(emoji);
-    const count = reactions[glyph] || 0;
-    const selected = (selectedReactions[commentKey] || []).includes(glyph);
-    const label =
-      count > 0
-        ? commentLabels.reactCountAriaTemplate
-            .replace("{emoji}", emoji)
-            .replace("{count}", String(count))
-        : commentLabels.reactAriaTemplate.replace("{emoji}", emoji);
-    return (
-      <button
-        aria-label={label}
-        aria-pressed={selected}
-        data-has-count={count > 0 ? "true" : undefined}
-        className={`${styles.reaction} ${selected ? styles.reactionSelected : ""}`}
-        key={glyph}
-        title={commentLabels.reactAriaTemplate.replace("{emoji}", emoji)}
-        type="button"
-        onClick={() => onReact?.(comment, emoji)}
-      >
-        <span className={styles.emojiGlyph} aria-hidden="true">
-          {glyph}
-        </span>
-        {count > 0 && <span>{count}</span>}
-      </button>
-    );
-  };
-
   const avatarClassName = `${styles.avatar} ${isCustomer ? styles.avatarCustomer : styles.avatarSupport}`;
   const showAuthorType = !isChat && Boolean(comment.authorType);
   const showQuotedAuthor = depth > 0 && Boolean(comment.quotedAuthor);
@@ -284,7 +435,6 @@ export const CommentThread = ({
   return (
     <article
       className={getArticleClassName(depth, isChat, isChatUser)}
-      tabIndex={isChat && allowReactions ? 0 : undefined}
     >
       <div className={`${styles.heading} ${isChat ? styles.chatHeading : ""}`}>
         {comment.authorAvatarUrl ? (
@@ -297,15 +447,7 @@ export const CommentThread = ({
           />
         ) : (
           <span aria-hidden="true" className={avatarClassName} style={avatarStyle}>
-            {comment.avatarIcon ??
-              authorTypeStyle?.avatarIcon ??
-              (comment.authorType?.toLowerCase() === "business" ? (
-                <StoreIcon />
-              ) : comment.authorType?.toLowerCase() === "support" ? (
-                <SupportIcon />
-              ) : (
-                getInitials(comment.author)
-              ))}
+            {getDefaultAvatarIcon(comment, authorTypeStyle)}
           </span>
         )}
         <strong className={styles.author}>{comment.author || anonymousAuthor}</strong>
@@ -338,75 +480,27 @@ export const CommentThread = ({
           {renderCommentBody ? renderCommentBody(comment) : comment.text ?? comment.body ?? ""}
         </div>
 
-        {showRating &&
-          rating != null &&
-          (() => {
-            const ratingMaximum = Math.max(0, Math.round(commentLabels.ratingMaximum));
-            const roundedRating = Math.max(0, Math.min(ratingMaximum, Math.round(rating)));
-            const ratingValue = commentLabels.ratingValueTemplate
-              .replace("{rating}", String(rating))
-              .replace("{maximum}", String(ratingMaximum));
-            const ratingAriaLabel = commentLabels.ratingAriaTemplate
-              .replace("{rating}", String(rating))
-              .replace("{maximum}", String(ratingMaximum));
-            return (
-              <div className={styles.rating} aria-label={ratingAriaLabel}>
-                <span aria-hidden="true">
-                  {"★".repeat(roundedRating)}
-                  {"☆".repeat(ratingMaximum - roundedRating)}
-                </span>
-                <span className={styles.ratingValue}>{ratingValue}</span>
-              </div>
-            );
-          })()}
+        {showRating && rating != null && (
+          <CommentRating rating={rating} labels={commentLabels} />
+        )}
 
         <CommentAttachments attachments={comment.attachments} labels={commentLabels} />
 
-        {(canReplyHere || allowReactions) && (
-          <div className={styles.actions}>
-            {allowReactions && (
-              <div className={styles.reactions} aria-label={commentLabels.reactionsAriaLabel}>
-                {quickReactions.map(renderReaction)}
-                {additionalReactions.slice(0, maxCustomReactions).map(renderReaction)}
-                {additionalReactions.length > maxCustomReactions && (
-                  <details className={styles.reactionOverflow}>
-                    <summary>+{additionalReactions.length - maxCustomReactions} more</summary>
-                    <div className={styles.reactionOverflowList}>
-                      {additionalReactions.slice(maxCustomReactions).map(renderReaction)}
-                    </div>
-                  </details>
-                )}
-                {allowCustomReactions && maxCustomReactions > 0 && (
-                  <div
-                    className={styles.customReactionPicker}
-                    title={
-                      additionalReactions.length >= maxCustomReactions
-                        ? `Maximum ${maxCustomReactions} additional reactions`
-                        : undefined
-                    }
-                  >
-                    <EmojiPicker
-                      disabled={additionalReactions.length >= maxCustomReactions}
-                      onSelect={(emoji) => onReact?.(comment, emoji)}
-                    />
-                  </div>
-                )}
-              </div>
-            )}
-            {canReplyHere && (
-              <button
-                className={styles.replyButton}
-                type="button"
-                aria-label={isChat ? commentLabels.reply : undefined}
-                title={isChat ? commentLabels.reply : undefined}
-                onClick={() => onReply?.(comment)}
-              >
-                <ReplyIcon />
-                {commentLabels.reply}
-              </button>
-            )}
-          </div>
-        )}
+        <CommentActions
+          comment={comment}
+          labels={commentLabels}
+          reactions={reactions}
+          selectedReactions={selectedReactions[commentKey] ?? []}
+          quickReactions={quickReactions}
+          additionalReactions={additionalReactions}
+          canReplyHere={canReplyHere}
+          isChat={isChat}
+          allowReactions={allowReactions}
+          allowCustomReactions={Boolean(allowCustomReactions)}
+          maxCustomReactions={maxCustomReactions}
+          onReply={onReply}
+          onReact={onReact}
+        />
 
         {(isChat || isReview) && comment.createdAt && (
           <time

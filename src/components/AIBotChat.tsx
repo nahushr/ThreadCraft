@@ -1,4 +1,4 @@
-import { useMemo, useState, type CSSProperties, type JSX } from "react";
+import { useEffect, useMemo, useRef, useState, type CSSProperties, type JSX } from "react";
 import { SelectInput } from "@simplishelf/polyform";
 import { ChatThread } from "../ThreadedDiscussion";
 import type {
@@ -91,34 +91,34 @@ const estimateTokens = (comments: readonly ThreadCraftComment[]): number =>
   );
 
 const IconPlus = () => (
-  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round">
+  <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round">
     <line x1="12" y1="5" x2="12" y2="19" />
     <line x1="5" y1="12" x2="19" y2="12" />
   </svg>
 );
 
 const IconSidebar = () => (
-  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+  <svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
     <rect x="3" y="3" width="18" height="18" rx="2" />
     <line x1="9" y1="3" x2="9" y2="21" />
   </svg>
 );
 
 const IconChatBubble = () => (
-  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+  <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
     <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
   </svg>
 );
 
 const IconPencil = () => (
-  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+  <svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
     <path d="M12 20h9" />
     <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z" />
   </svg>
 );
 
 const IconTrash = () => (
-  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+  <svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
     <polyline points="3 6 5 6 21 6" />
     <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6" />
     <path d="M10 11v6" />
@@ -127,7 +127,7 @@ const IconTrash = () => (
 );
 
 const IconRefresh = () => (
-  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+  <svg aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
     <polyline points="23 4 23 10 17 10" />
     <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10" />
   </svg>
@@ -146,7 +146,7 @@ export function AIBotChat({
   onSendMessage,
   className,
   style,
-}: AIBotChatProps): JSX.Element {
+}: Readonly<AIBotChatProps>): JSX.Element {
   const [sessions, setSessions] = useState<AIBotChatSession[]>(() =>
     initialSessions.map((session) => ({ ...session, comments: [...session.comments] })),
   );
@@ -154,6 +154,7 @@ export function AIBotChat({
   const [sidebarOpen, setSidebarOpen] = useState(true);
   const [renamingId, setRenamingId] = useState<string | null>(null);
   const [renameDraft, setRenameDraft] = useState("");
+  const renameInputRef = useRef<HTMLInputElement | null>(null);
   const [providerId, setProviderId] = useState<string>(
     defaultProvider ?? providers[0]?.id ?? "",
   );
@@ -168,6 +169,10 @@ export function AIBotChat({
   const [sending, setSending] = useState(false);
   const [usageOpen, setUsageOpen] = useState(false);
   const [usageStats, setUsageStats] = useState<Record<string, { requests: number; tokens: number }>>({});
+
+  useEffect(() => {
+    if (renamingId) renameInputRef.current?.focus();
+  }, [renamingId]);
 
   const activeSession = sessions.find((s) => s.id === activeSessionId) ?? sessions[0];
   const activeProvider = providers.find((p) => p.id === providerId) ?? providers[0];
@@ -375,7 +380,7 @@ export function AIBotChat({
                   </span>
                   {renamingId === session.id ? (
                     <input
-                      autoFocus
+                      ref={renameInputRef}
                       className={styles.renameInput}
                       value={renameDraft}
                       onChange={(e) => setRenameDraft(e.target.value)}
@@ -533,8 +538,16 @@ export function AIBotChat({
       </div>
 
       {usageOpen && (
-        <div className={styles.usageOverlay} onClick={() => setUsageOpen(false)}>
-          <div className={styles.usageModal} onClick={(e) => e.stopPropagation()}>
+        <dialog
+          open
+          className={styles.usageOverlay}
+          aria-label="Model usage"
+          onCancel={() => setUsageOpen(false)}
+          onClick={(event) => {
+            if (event.target === event.currentTarget) setUsageOpen(false);
+          }}
+        >
+          <div className={styles.usageModal}>
             <div className={styles.usageModalHeader}>
               <h3>Model Usage</h3>
               <button
@@ -563,7 +576,7 @@ export function AIBotChat({
               )}
             </div>
           </div>
-        </div>
+        </dialog>
       )}
     </div>
   );

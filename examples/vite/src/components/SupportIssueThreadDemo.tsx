@@ -324,7 +324,7 @@ export function SupportIssueThreadDemo() {
       allowEmoji
       allowAttachments
       onLoadMore={loadMoreIssueComments}
-      onSubmitComment={async (payload) => {
+      onSubmitComment={(payload) => {
         console.info("Support issue comment:", payload);
       }}
     />

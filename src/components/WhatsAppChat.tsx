@@ -62,48 +62,48 @@ export interface WhatsAppChatProps {
 const QUICK_REACTIONS = ["👍", "❤️", "😂", "😮", "😢", "🙏"];
 
 const SearchIcon = () => (
-  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+  <svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
     <circle cx="11" cy="11" r="8" />
     <line x1="21" y1="21" x2="16.65" y2="16.65" />
   </svg>
 );
 
 const PaperclipIcon = () => (
-  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+  <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
     <path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48" />
   </svg>
 );
 
 const ReplyIcon = () => (
-  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round">
+  <svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round">
     <polyline points="9 17 4 12 9 7" />
     <path d="M20 18v-2a4 4 0 0 0-4-4H4" />
   </svg>
 );
 
 const SendIcon = () => (
-  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round">
+  <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round">
     <line x1="22" y1="2" x2="11" y2="13" />
     <polygon points="22 2 15 22 11 13 2 9 22 2" />
   </svg>
 );
 
 const DoubleCheckIcon = () => (
-  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+  <svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
     <polyline points="2 13 6 17 14 7" />
     <polyline points="9 13 13 17 21 7" />
   </svg>
 );
 
 const VideoIcon = () => (
-  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
+  <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
     <polygon points="23 7 16 12 23 17 23 7" />
     <rect x="1" y="5" width="15" height="14" rx="2" />
   </svg>
 );
 
 const PhoneIcon = () => (
-  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
+  <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
     <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z" />
   </svg>
 );
@@ -118,6 +118,12 @@ const getInitials = (name: string, fallback?: string): string =>
     .slice(0, 2)
     .map((part) => part[0]?.toUpperCase() ?? "")
     .join("");
+
+const getChatStatus = (isTyping: boolean, contact: WhatsAppContact): string => {
+  if (isTyping) return "typing…";
+  if (contact.online) return "online";
+  return contact.lastSeen ?? "last seen recently";
+};
 
 const isImageAttachment = (att: WhatsAppAttachment): boolean =>
   Boolean(att.mimeType?.startsWith("image/")) ||
@@ -144,7 +150,7 @@ export function WhatsAppChat({
   onSearchGifs,
   className,
   style,
-}: WhatsAppChatProps): JSX.Element {
+}: Readonly<WhatsAppChatProps>): JSX.Element {
   const [contacts, setContacts] = useState<WhatsAppContact[]>(() =>
     initialContacts.map((c) => ({ ...c, messages: [...c.messages] })),
   );
@@ -304,7 +310,7 @@ export function WhatsAppChat({
           ...c,
           messages: c.messages.map((m) => {
             if (m.id !== msgId) return m;
-            const next = { ...(m.reactions ?? {}) };
+            const next = { ...m.reactions };
             next[emoji] = (next[emoji] ?? 0) + 1;
             return { ...m, reactions: next };
           }),
@@ -427,7 +433,7 @@ export function WhatsAppChat({
               className={`${styles.filterTab} ${filterTab === "all" ? styles.filterTabActive : ""}`}
               onClick={() => setFilterTab("all")}
             >
-              All
+              All{" "}
               <span className={styles.filterTabCount}>{contacts.length}</span>
             </button>
             <button
@@ -437,7 +443,7 @@ export function WhatsAppChat({
               className={`${styles.filterTab} ${filterTab === "unread" ? styles.filterTabActive : ""}`}
               onClick={() => setFilterTab("unread")}
             >
-              Unread
+              Unread{" "}
               <span className={styles.filterTabCount}>{unreadChatsCount}</span>
             </button>
           </div>
@@ -526,11 +532,7 @@ export function WhatsAppChat({
                 <div>
                   <div className={styles.chatHeaderName}>{activeContact.name}</div>
                   <div className={styles.chatHeaderStatus}>
-                    {typingContactId === activeContact.id
-                      ? "typing…"
-                      : activeContact.online
-                        ? "online"
-                        : activeContact.lastSeen ?? "last seen recently"}
+                    {getChatStatus(typingContactId === activeContact.id, activeContact)}
                   </div>
                 </div>
               </div>
@@ -563,7 +565,6 @@ export function WhatsAppChat({
               <div className={styles.chatSearchBar}>
                 <input
                   type="search"
-                  autoFocus
                   className={styles.chatSearchInput}
                   placeholder={`Search ${activeContact.messages.length.toLocaleString()} messages in ${activeContact.name}…`}
                   value={msgSearchQuery}
@@ -764,7 +765,12 @@ export function WhatsAppChat({
             </div>
 
             {reactingMsgId && (
-              <div className={styles.quickReactPopover} role="dialog" aria-label="Quick reactions">
+              <dialog
+                open
+                className={styles.quickReactPopover}
+                aria-label="Quick reactions"
+                onCancel={() => setReactingMsgId(null)}
+              >
                 {QUICK_REACTIONS.map((emoji) => (
                   <button
                     key={emoji}
@@ -783,7 +789,7 @@ export function WhatsAppChat({
                 >
                   ×
                 </button>
-              </div>
+              </dialog>
             )}
 
             {replyingTo && (
@@ -848,7 +854,12 @@ export function WhatsAppChat({
                     GIF
                   </button>
                   {gifOpen && (
-                    <div className={styles.gifDialog} role="dialog" aria-label="GIF picker">
+                    <dialog
+                      open
+                      className={styles.gifDialog}
+                      aria-label="GIF picker"
+                      onCancel={() => setGifOpen(false)}
+                    >
                       <div className={styles.gifHeader}>
                         <strong>Choose a GIF</strong>
                         <button
@@ -866,7 +877,6 @@ export function WhatsAppChat({
                         placeholder="Search Giphy GIFs…"
                         value={gifQuery}
                         onChange={(e) => setGifQuery(e.target.value)}
-                        autoFocus
                       />
                       {gifError && <div className={styles.gifState}>{gifError}</div>}
                       {!gifError && gifLoading && (
@@ -894,7 +904,7 @@ export function WhatsAppChat({
                           ))}
                         </div>
                       )}
-                    </div>
+                    </dialog>
                   )}
                 </>
               )}

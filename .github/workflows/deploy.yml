@@ -243,11 +243,11 @@ jobs:
       - name: Build the Vite example
         run: npm run build --workspace threadcraft-vite-example
 
-      - name: Deploy to threadcraft.surge.sh
+      - name: Deploy to threadscraft.surge.sh
         env:
           SURGE_TOKEN: ${{ secrets.SURGE_TOKEN }}
         run: |
           set -euo pipefail
           test -n "$SURGE_TOKEN" || { echo "Configure SURGE_TOKEN before deploying."; exit 1; }
           npm install --global --ignore-scripts --no-audit --no-fund surge@0.24.6
-          surge examples/vite/dist threadcraft.surge.sh --token "$SURGE_TOKEN"
+          surge examples/vite/dist threadscraft.surge.sh --token "$SURGE_TOKEN"

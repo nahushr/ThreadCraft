@@ -152,3 +152,12 @@
   .bubbleChatUser,
   .bubbleChatAssistant { max-width: min(100%, 88%); }
 }
+
+@media (prefers-reduced-motion: reduce) {
+  .attachment,
+  .reaction,
+  .replyButton {
+    animation: none;
+    transition: none;
+  }
+}

@@ -137,7 +137,7 @@
   &.filterTabActive {
     background: #dcf2e8;
     border-color: #9ed4bc;
-    color: #087d70;
+    color: #075e55;
   }
 }
 
@@ -255,7 +255,7 @@
   height: 20px;
   padding: 0 6px;
   border-radius: 999px;
-  background: #25d366;
+  background: #138a45;
   color: #ffffff;
   font-size: 11px;
   font-weight: 700;
@@ -326,7 +326,7 @@
 
   &:hover {
     background: #dfeee7;
-    color: #087d70;
+    color: #075e55;
   }
 }
 
@@ -583,7 +583,7 @@
   }
 }
 
-.gifBtn {
+.composer .gifBtn {
   width: 38px;
   height: 38px;
   flex: 0 0 38px;
@@ -651,7 +651,7 @@
   gap: 8px;
 }
 
-.emojiWrap {
+.composer .emojiWrap {
   display: inline-flex;
   flex-shrink: 0;
   gap: 6px;
@@ -752,6 +752,9 @@
 }
 
 .gifDialog {
+  margin: 0;
+  padding: 0;
+  border: 1px solid #dce9df;
   position: fixed;
   top: 50%;
   left: 50%;
@@ -898,7 +901,18 @@
 
 .highlightActive {
   background: #f59e0b;
-  color: #ffffff;
+  color: #4b2b00;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .filterTab,
+  .contactItem,
+  .msgHoverActions,
+  .quickReactBtn,
+  .sendBtn {
+    animation: none;
+    transition: none;
+  }
 }
 
 .input {

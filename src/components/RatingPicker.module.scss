@@ -3,3 +3,9 @@
 .stars { display: inline-flex; gap: 2px; }
 .star { padding: 0 1px; border: 0; color: #e6a700; background: transparent; font-size: 23px; line-height: 1; cursor: pointer; transition: transform .12s ease; }
 .star:hover { transform: scale(1.12); }
+
+@media (prefers-reduced-motion: reduce) {
+  .star {
+    transition: none;
+  }
+}
