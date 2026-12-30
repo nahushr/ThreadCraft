@@ -187,7 +187,7 @@ export function ShowcaseShell({ sections, version = "v0.2.9" }: Readonly<Showcas
                   code={item.code ?? ""}
                   showModeTabs={!isIntro && Boolean(item.code)}
                   showDeviceTabs={!isIntro && Boolean(item.allowDeviceToggle)}
-                  preview={() => <ItemPreview item={item} />}
+                  preview={<ItemPreview item={item} />}
                 />
               ))}
             </div>

@@ -543,9 +543,6 @@ export function AIBotChat({
           className={styles.usageOverlay}
           aria-label="Model usage"
           onCancel={() => setUsageOpen(false)}
-          onClick={(event) => {
-            if (event.target === event.currentTarget) setUsageOpen(false);
-          }}
         >
           <div className={styles.usageModal}>
             <div className={styles.usageModalHeader}>
