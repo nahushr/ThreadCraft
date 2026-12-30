@@ -186,7 +186,7 @@ jobs:
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           latest_version=""
-          for attempt in $(seq 1 60); do
+          for attempt in $(seq 1 180); do
             latest_version=$(npm view "$PACKAGE_NAME" dist-tags.latest --registry=https://registry.npmjs.org --prefer-online 2>/dev/null || true)
             if [ "$latest_version" = "$VERSION" ]; then
               break
@@ -194,7 +194,7 @@ jobs:
             sleep 5
           done
           if [ "$latest_version" != "$VERSION" ]; then
-            echo "::error::npm latest did not reach $VERSION before the lockfile refresh."
+            echo "::error::npm latest did not reach $VERSION after 15 minutes of registry polling."
             exit 1
           fi
           npm update "$PACKAGE_NAME" --workspace=threadcraft-vite-example --package-lock-only --ignore-scripts --prefer-online
